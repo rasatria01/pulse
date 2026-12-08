@@ -11,6 +11,7 @@ import '../data/platform/noop_reminder_scheduler.dart';
 import '../domain/services/backup_gateway.dart';
 import '../domain/services/reminder_scheduler.dart';
 import '../features/settings/settings_strings.dart';
+import '../features/vehicles/vehicles_strings.dart';
 import 'di.dart';
 
 /// Off Android (tests on the host) there are no alarms to set.
@@ -24,6 +25,8 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
           ),
           items: ref.watch(actionItemRepositoryProvider),
           rules: ref.watch(recurringRepositoryProvider),
+          vehicles: ref.watch(vehicleRepositoryProvider),
+          maintenance: ref.watch(maintenanceRepositoryProvider),
           settings: ref.watch(settingsRepositoryProvider),
           unitOfWork: ref.watch(unitOfWorkProvider),
           clock: ref.watch(clockProvider),
@@ -31,6 +34,8 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
             startsAt: SettingsStrings.startsAt,
             dueToday: SettingsStrings.dueToday,
             recurringDue: SettingsStrings.recurringDue,
+            maintenanceDue: VehiclesStrings.reminderBody,
+            updateKm: VehiclesStrings.nudgeBody,
           ),
         ),
 );
