@@ -12,6 +12,8 @@ import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tasks/tasks_screen.dart';
 import '../features/today/today_screen.dart';
+import '../features/vehicles/vehicle_screen.dart';
+import '../features/vehicles/vehicles_screen.dart';
 import '../ui/widgets/gallery_screen.dart';
 import 'shell.dart';
 
@@ -76,6 +78,19 @@ GoRouter _router(GlobalKey<NavigatorState> root) => GoRouter(
     GoRoute(
       path: Routes.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: Routes.vehicles,
+      builder: (context, state) => const VehiclesScreen(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (context, state) {
+            final id = state.pathParameters['id']!;
+            return VehicleScreen(key: ValueKey(id), id: id);
+          },
+        ),
+      ],
     ),
     GoRoute(
       path: Routes.gallery,
