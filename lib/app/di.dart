@@ -38,6 +38,7 @@ export 'di_capture.dart';
 export 'di_notes.dart';
 export 'di_planner.dart';
 export 'di_system.dart';
+export 'di_vehicles.dart';
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());
 

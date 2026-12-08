@@ -1,4 +1,4 @@
--- lib/data/db/schema.drift — schemaVersion 1
+-- lib/data/db/schema.drift — schemaVersion 2 (vehicles and below added in 2)
 
 CREATE TABLE wallets (
   id               TEXT    NOT NULL PRIMARY KEY,
@@ -241,4 +241,117 @@ CREATE TRIGGER trg_note_fts_upd AFTER UPDATE OF title, body, is_deleted ON notes
 END;
 CREATE TRIGGER trg_note_fts_del AFTER DELETE ON notes BEGIN
   DELETE FROM search_index WHERE entity_type = 'note' AND entity_id = OLD.id;
+END;
+
+-- Version 2: vehicle maintenance. Objects of version 1 above stay unchanged, so
+-- that a version 1 backup still matches them (backup_check.dart).
+CREATE TABLE vehicles (
+  id         TEXT    NOT NULL PRIMARY KEY,
+  name       TEXT    NOT NULL CHECK (length(trim(name)) > 0),
+  alias      TEXT    NOT NULL CHECK (length(alias) > 0),   -- capture word: "servis revo"
+  model_key  TEXT,                                         -- catalog model; NULL = Lainnya
+  vehicle_type TEXT  NOT NULL DEFAULT 'motor' CHECK (vehicle_type IN ('motor','mobil')),
+  plate      TEXT    NOT NULL DEFAULT '',
+  year       INTEGER CHECK (year IS NULL OR year BETWEEN 1900 AND 2200),
+  notes      TEXT    NOT NULL DEFAULT '',
+  notif_id   INTEGER,                                      -- the "update km" nudge
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  is_deleted INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0,1))
+) AS VehicleRow;
+CREATE UNIQUE INDEX ux_vehicles_alias ON vehicles(alias)    WHERE is_deleted = 0;
+CREATE UNIQUE INDEX ux_vehicles_notif ON vehicles(notif_id) WHERE notif_id IS NOT NULL;
+
+-- km only grows, except on a row marked as a correction (checked on insert).
+CREATE TABLE odometer_readings (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  vehicle_id    TEXT    NOT NULL REFERENCES vehicles(id),
+  km            INTEGER NOT NULL CHECK (km >= 0),
+  read_on       TEXT    NOT NULL,                          -- local date
+  is_correction INTEGER NOT NULL DEFAULT 0 CHECK (is_correction IN (0,1)),
+  source_log_id TEXT,                                    -- the service log that added it
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER NOT NULL,
+  is_deleted    INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0,1))
+) AS OdometerReadingRow;
+CREATE INDEX ix_odo_vehicle ON odometer_readings(vehicle_id, read_on) WHERE is_deleted = 0;
+
+-- A vehicle's own copy of its catalog items. last_done_* cache its latest log.
+CREATE TABLE maintenance_items (
+  id              TEXT    NOT NULL PRIMARY KEY,
+  vehicle_id      TEXT    NOT NULL REFERENCES vehicles(id),
+  "key"           TEXT    NOT NULL,
+  label           TEXT    NOT NULL CHECK (length(trim(label)) > 0),
+  "action"        TEXT    NOT NULL CHECK ("action" IN ('cek','ganti','lumasi')),
+  interval_km     INTEGER CHECK (interval_km IS NULL OR interval_km > 0),
+  interval_months INTEGER CHECK (interval_months IS NULL OR interval_months > 0),
+  first_km        INTEGER CHECK (first_km IS NULL OR first_km > 0),      -- KPB
+  first_months    INTEGER CHECK (first_months IS NULL OR first_months > 0),
+  note            TEXT    NOT NULL DEFAULT '',
+  last_done_km    INTEGER CHECK (last_done_km IS NULL OR last_done_km >= 0),
+  last_done_on    TEXT,
+  notif_id        INTEGER,
+  is_enabled      INTEGER NOT NULL DEFAULT 1 CHECK (is_enabled IN (0,1)),
+  sort_order      INTEGER NOT NULL DEFAULT 0,
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL,
+  is_deleted      INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0,1)),
+  CHECK (interval_km IS NOT NULL OR interval_months IS NOT NULL),
+  CHECK ((last_done_km IS NULL) = (last_done_on IS NULL))
+) AS MaintenanceItemRow;
+CREATE UNIQUE INDEX ux_mi_vehicle_key ON maintenance_items(vehicle_id, "key") WHERE is_deleted = 0;
+CREATE UNIQUE INDEX ux_mi_notif       ON maintenance_items(notif_id) WHERE notif_id IS NOT NULL;
+
+CREATE TABLE service_logs (
+  id             TEXT    NOT NULL PRIMARY KEY,
+  vehicle_id     TEXT    NOT NULL REFERENCES vehicles(id),
+  done_on        TEXT    NOT NULL,                         -- local date
+  km             INTEGER NOT NULL CHECK (km >= 0),
+  bengkel        TEXT    NOT NULL DEFAULT '',
+  note           TEXT    NOT NULL DEFAULT '',
+  cost           INTEGER CHECK (cost IS NULL OR cost > 0), -- whole rupiah
+  transaction_id TEXT    REFERENCES transactions(id),      -- the expense it made
+  created_at     INTEGER NOT NULL,
+  updated_at     INTEGER NOT NULL,
+  is_deleted     INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0,1)),
+  CHECK (transaction_id IS NULL OR cost IS NOT NULL)
+) AS ServiceLogRow;
+CREATE UNIQUE INDEX ux_logs_tx ON service_logs(transaction_id) WHERE transaction_id IS NOT NULL;
+CREATE INDEX ix_logs_vehicle ON service_logs(vehicle_id, done_on) WHERE is_deleted = 0;
+
+CREATE TABLE service_log_items (
+  log_id              TEXT    NOT NULL REFERENCES service_logs(id),
+  maintenance_item_id TEXT    NOT NULL REFERENCES maintenance_items(id),
+  created_at          INTEGER NOT NULL,
+  updated_at          INTEGER NOT NULL,
+  is_deleted          INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0,1)),
+  PRIMARY KEY (log_id, maintenance_item_id)
+) WITHOUT ROWID AS ServiceLogItemRow;
+CREATE INDEX ix_log_items_item ON service_log_items(maintenance_item_id) WHERE is_deleted = 0;
+
+CREATE TRIGGER trg_vehicle_fts_ins AFTER INSERT ON vehicles WHEN NEW.is_deleted = 0 BEGIN
+  INSERT INTO search_index(entity_type, entity_id, title, body)
+    VALUES ('vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes);
+END;
+CREATE TRIGGER trg_vehicle_fts_upd AFTER UPDATE OF name, alias, plate, notes, is_deleted ON vehicles BEGIN
+  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;
+  INSERT INTO search_index(entity_type, entity_id, title, body)
+    SELECT 'vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes
+    WHERE NEW.is_deleted = 0;
+END;
+CREATE TRIGGER trg_vehicle_fts_del AFTER DELETE ON vehicles BEGIN
+  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;
+END;
+
+CREATE TRIGGER trg_log_fts_ins AFTER INSERT ON service_logs WHEN NEW.is_deleted = 0 BEGIN
+  INSERT INTO search_index(entity_type, entity_id, title, body)
+    VALUES ('service_log', NEW.id, NEW.bengkel, NEW.note);
+END;
+CREATE TRIGGER trg_log_fts_upd AFTER UPDATE OF bengkel, note, is_deleted ON service_logs BEGIN
+  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;
+  INSERT INTO search_index(entity_type, entity_id, title, body)
+    SELECT 'service_log', NEW.id, NEW.bengkel, NEW.note WHERE NEW.is_deleted = 0;
+END;
+CREATE TRIGGER trg_log_fts_del AFTER DELETE ON service_logs BEGIN
+  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;
 END;

@@ -5,6 +5,7 @@ import 'package:shad/shad.dart';
 
 import '../../app/di.dart';
 import '../../core/failures.dart';
+import '../../core/routes.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../ui/strings.dart';
 import '../../ui/widgets/widgets.dart';
@@ -236,6 +237,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: SettingsStrings.chooseBackup,
               icon: LucideIcons.upload,
               onPressed: _busy ? null : _restore,
+            ),
+          ),
+        ),
+        const PSectionHeader(SettingsStrings.vehicles),
+        hint(SettingsStrings.vehiclesHint),
+        padded(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PButton.outline(
+              key: const ValueKey('settings-vehicles'),
+              label: SettingsStrings.vehicles,
+              icon: LucideIcons.bike,
+              onPressed: () => context.push(Routes.vehicles),
             ),
           ),
         ),

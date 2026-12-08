@@ -4,9 +4,13 @@ import '../../core/clock.dart';
 import '../../domain/entities/action_item.dart';
 import '../../domain/entities/recurring_occurrence.dart';
 import '../../domain/entities/recurring_rule.dart';
+import '../../domain/entities/vehicle.dart';
+import '../../domain/maintenance/due_calculator.dart';
 import '../../domain/repositories/action_item_repository.dart';
+import '../../domain/repositories/maintenance_repository.dart';
 import '../../domain/repositories/recurring_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
+import '../../domain/repositories/vehicle_repository.dart';
 import '../../domain/services/reminder_scheduler.dart';
 import '../../domain/services/unit_of_work.dart';
 import 'alarm_platform.dart';
@@ -17,6 +21,8 @@ typedef ReminderCopy = ({
   String Function(String time) startsAt,
   String dueToday,
   String recurringDue,
+  String Function(String item) maintenanceDue,
+  String updateKm,
 });
 
 /// Android allows 500 pending alarms per app; the nearest ones win.
@@ -32,6 +38,8 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
     required this.platform,
     required this.items,
     required this.rules,
+    required this.vehicles,
+    required this.maintenance,
     required this.settings,
     required this.unitOfWork,
     required this.clock,
@@ -41,6 +49,8 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
   final AlarmPlatform platform;
   final ActionItemRepository items;
   final RecurringRepository rules;
+  final VehicleRepository vehicles;
+  final MaintenanceRepository maintenance;
   final SettingsRepository settings;
   final UnitOfWork unitOfWork;
   final Clock clock;
@@ -95,6 +105,84 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
   }
 
   @override
+  Future<void> scheduleMaintenance(String vehicleId) {
+    _changes++;
+    return _safely(() async {
+      final dueTime = await _dueTime();
+      final vehicle = await vehicles.find(vehicleId);
+      final items = await maintenance.items(vehicleId);
+      if (vehicle == null) {
+        for (final id in [for (final i in items) ?i.notifId]) {
+          await platform.cancel(id);
+        }
+        return;
+      }
+      for (final (alarm, notifId, assign) in await _vehicleAlarms(
+        vehicle,
+        items,
+        dueTime,
+        withDisabled: true,
+      )) {
+        if (alarm == null) {
+          if (notifId != null) await platform.cancel(notifId);
+        } else {
+          await _set(notifId ?? await assign(), alarm);
+        }
+      }
+    });
+  }
+
+  /// Every item of [vehicle] (null alarm = none wanted), then its nudge.
+  Future<List<(_Alarm?, int?, Future<int?> Function())>> _vehicleAlarms(
+    Vehicle vehicle,
+    List<MaintenanceItem> items,
+    TimeOfDayHm dueTime, {
+    required bool withDisabled,
+  }) async {
+    final readings = await vehicles.readings(vehicle.id);
+    final calculator = MaintenanceDueCalculator(clock);
+    final now = clock.nowUtc();
+    final latest = readings.firstOrNull;
+    return [
+      for (final item in items)
+        if (withDisabled || item.isEnabled)
+          (
+            switch (maintenanceReminderAt(
+              calculator.due(item, readings),
+              enabled: item.isEnabled,
+              nowUtc: now,
+              dueTime: dueTime,
+            )) {
+              final at? => (
+                at: at,
+                title: vehicle.name,
+                body: copy.maintenanceDue(item.label),
+              ),
+              null => null,
+            },
+            item.notifId,
+            () => _assignMaintenanceId(item.id),
+          ),
+      (
+        latest == null
+            ? null
+            : (
+                at: kmNudgeAt(
+                  latest.readOn,
+                  today: clock.today(),
+                  nowUtc: now,
+                  dueTime: dueTime,
+                ),
+                title: vehicle.name,
+                body: copy.updateKm,
+              ),
+        vehicle.notifId,
+        () => _assignVehicleId(vehicle.id),
+      ),
+    ];
+  }
+
+  @override
   Future<void> cancel(int notifId) {
     _changes++;
     return _safely(() async {
@@ -136,6 +224,14 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
       for (final found in await _todaysOccurrences())
         if (_occurrenceAlarm(found, dueTime) case final alarm?)
           (alarm, found.rule.notifId, () => _assignRuleId(found.rule.id), -1),
+      for (final vehicle in await vehicles.watchAll().first)
+        for (final (alarm, notifId, assign) in await _vehicleAlarms(
+          vehicle,
+          await maintenance.items(vehicle.id),
+          dueTime,
+          withDisabled: false,
+        ))
+          if (alarm != null) (alarm, notifId, assign, 1),
     ]..sort((a, b) => a.$1.at.compareTo(b.$1.at));
 
     final kept = <int>{};
@@ -223,6 +319,24 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
     if (rule.notifId != null) return rule.notifId;
     final id = await settings.nextNotificationId();
     await rules.update(ruleId, RecurringRulePatch(notifId: id));
+    return id;
+  });
+
+  Future<int?> _assignMaintenanceId(String itemId) => unitOfWork.run(() async {
+    final item = await maintenance.findItem(itemId);
+    if (item == null) return null;
+    if (item.notifId != null) return item.notifId;
+    final id = await settings.nextNotificationId();
+    await maintenance.updateItem(itemId, MaintenanceItemPatch(notifId: id));
+    return id;
+  });
+
+  Future<int?> _assignVehicleId(String vehicleId) => unitOfWork.run(() async {
+    final vehicle = await vehicles.find(vehicleId);
+    if (vehicle == null) return null;
+    if (vehicle.notifId != null) return vehicle.notifId;
+    final id = await settings.nextNotificationId();
+    await vehicles.setNotifId(vehicleId, id);
     return id;
   });
 

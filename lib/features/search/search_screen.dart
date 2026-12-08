@@ -18,12 +18,16 @@ const _types = [
   (EntityType.transaction, SearchStrings.transactions),
   (EntityType.actionItem, SearchStrings.tasks),
   (EntityType.note, SearchStrings.notes),
+  (EntityType.vehicle, SearchStrings.vehicles),
+  (EntityType.serviceLog, SearchStrings.serviceLogs),
 ];
 
 const _icons = {
   EntityType.transaction: LucideIcons.receiptText,
   EntityType.actionItem: LucideIcons.listTodo,
   EntityType.note: LucideIcons.stickyNote,
+  EntityType.vehicle: LucideIcons.bike,
+  EntityType.serviceLog: LucideIcons.wrench,
 };
 
 class SearchScreen extends ConsumerStatefulWidget {
@@ -49,6 +53,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             item?.scheduledStart == null ? Routes.tasks : Routes.calendar,
           );
         }
+      case EntityType.vehicle:
+        await router.push<void>(Routes.vehiclePath(hit.entityId));
+      case EntityType.serviceLog:
+        final log = await ref
+            .read(maintenanceRepositoryProvider)
+            .findLog(hit.entityId);
+        if (log != null && mounted) {
+          await router.push<void>(Routes.vehiclePath(log.vehicleId));
+        }
+      case EntityType.odometerReading:
+        break; // not searched
       case EntityType.note:
         await router.push<void>('${Routes.notes}/${hit.entityId}');
         // The note may have been changed or deleted there.

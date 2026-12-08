@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../core/clock.dart';
 import '../../core/ids.dart';
 import '../platform/uuid_id_generator.dart';
+import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
 
@@ -21,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   final IdGenerator ids;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -36,6 +37,38 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('PRAGMA user_version = $schemaVersion');
       });
     },
+    // Each step in one transaction; user_version moves with it.
+    onUpgrade: (m, from, to) => transaction(() async {
+      await stepByStep(
+        from1To2: (m, schema) async {
+          // Version 2 only adds objects: vehicle maintenance.
+          for (final entity in [
+            schema.vehicles,
+            schema.uxVehiclesAlias,
+            schema.uxVehiclesNotif,
+            schema.odometerReadings,
+            schema.ixOdoVehicle,
+            schema.maintenanceItems,
+            schema.uxMiVehicleKey,
+            schema.uxMiNotif,
+            schema.serviceLogs,
+            schema.ixLogsVehicle,
+            schema.uxLogsTx,
+            schema.serviceLogItems,
+            schema.ixLogItemsItem,
+            schema.trgVehicleFtsIns,
+            schema.trgVehicleFtsUpd,
+            schema.trgVehicleFtsDel,
+            schema.trgLogFtsIns,
+            schema.trgLogFtsUpd,
+            schema.trgLogFtsDel,
+          ]) {
+            await m.create(entity);
+          }
+        },
+      )(m, from, to);
+      await customStatement('PRAGMA user_version = $to');
+    }),
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await customStatement('PRAGMA journal_mode = WAL');

@@ -6,8 +6,11 @@ import '../entities/note.dart';
 import '../entities/search.dart';
 import '../entities/tag.dart';
 import '../entities/transaction.dart';
+import '../entities/vehicle.dart';
+import '../maintenance/catalog.dart';
 import '../parser/parse_result.dart';
 import '../repositories/action_item_repository.dart';
+import '../repositories/maintenance_repository.dart';
 import '../repositories/note_repository.dart';
 import '../repositories/search_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -16,6 +19,7 @@ import '../repositories/transaction_repository.dart';
 import 'capture_service.dart';
 import 'reminder_scheduler.dart';
 import 'unit_of_work.dart';
+import 'vehicle_service.dart';
 
 final class DefaultCaptureService implements CaptureService {
   DefaultCaptureService({
@@ -27,7 +31,12 @@ final class DefaultCaptureService implements CaptureService {
     required this.search,
     required this.settings,
     required this.reminders,
+    this.vehicles,
+    this.maintenance,
+    this.serviceExpense = _serviceExpense,
   });
+
+  static String _serviceExpense(String vehicle) => 'Servis $vehicle';
 
   final UnitOfWork unitOfWork;
   final TransactionRepository transactions;
@@ -38,10 +47,36 @@ final class DefaultCaptureService implements CaptureService {
   final SettingsRepository settings;
   final ReminderScheduler reminders;
 
+  /// Needed for vehicle drafts only.
+  final VehicleService? vehicles;
+  final MaintenanceRepository? maintenance;
+
+  /// The expense description of a captured service cost.
+  final String Function(String vehicleName) serviceExpense;
+
   @override
   Future<CaptureOutcome> commit(ParseResult draft) async {
     if (!draft.canSave) {
       throw const ValidationFailure('the draft has blocking issues');
+    }
+    // VehicleService runs its own unit of work and alarms.
+    switch (draft) {
+      case VehicleServiceDraft d:
+        return CaptureOutcome(
+          type: EntityType.serviceLog,
+          entityId: (await _service(d)).id,
+        );
+      case OdometerDraft d:
+        final reading = await vehicles!.updateKm(
+          d.vehicleId,
+          d.km!,
+          on: d.readOn,
+        );
+        return CaptureOutcome(
+          type: EntityType.odometerReading,
+          entityId: reading.id,
+        );
+      default:
     }
     final known = {for (final tag in await tags.watchAll().first) tag.id};
     ActionItem? reminded;
@@ -64,6 +99,8 @@ final class DefaultCaptureService implements CaptureService {
           type = EntityType.note;
           id = (await notes.create(NoteInput(title: d.title, body: d.body))).id;
           slugs = d.tagSlugs;
+        case VehicleServiceDraft() || OdometerDraft():
+          throw StateError('handled above');
       }
       if (slugs.isEmpty) return CaptureOutcome(type: type, entityId: id);
       final used = await tags.ensure(slugs);
@@ -85,6 +122,13 @@ final class DefaultCaptureService implements CaptureService {
 
   @override
   Future<void> undo(CaptureOutcome outcome) async {
+    switch (outcome.type) {
+      case EntityType.serviceLog:
+        return vehicles!.deleteLog(outcome.entityId, withExpense: true);
+      case EntityType.odometerReading:
+        return vehicles!.deleteReading(outcome.entityId);
+      default:
+    }
     final all = await tags.watchAll().first;
     final id = outcome.entityId;
     int? notifId;
@@ -97,6 +141,10 @@ final class DefaultCaptureService implements CaptureService {
           await actionItems.softDelete(id);
         case EntityType.note:
           await notes.softDelete(id);
+        case EntityType.vehicle ||
+            EntityType.serviceLog ||
+            EntityType.odometerReading:
+          throw StateError('handled above');
       }
       await tags.setTags(outcome.type, id, const []);
       for (final tag in all) {
@@ -119,6 +167,41 @@ final class DefaultCaptureService implements CaptureService {
     try {
       await body();
     } on Exception catch (_) {}
+  }
+
+  Future<ServiceLog> _service(VehicleServiceDraft d) async {
+    final service = vehicles!;
+    final items = await maintenance!.items(d.vehicleId);
+    var ids = [
+      for (final key in d.itemKeys)
+        ...items.where((i) => i.key == key).map((i) => i.id),
+    ];
+    // Plain "servis kijang ...": a car has no periodic item; its oil is the
+    // usual service.
+    if (ids.isEmpty &&
+        d.itemKeys.length == 1 &&
+        d.itemKeys.single == ItemKeys.servis) {
+      ids = [...items.where((i) => i.key == ItemKeys.oli).map((i) => i.id)];
+    }
+    if (ids.isEmpty) {
+      throw const ValidationFailure(
+        'no such item on the vehicle',
+        field: 'items',
+      );
+    }
+    final vehicle = await service.find(d.vehicleId);
+    final cost = d.cost;
+    return service.logService(
+      ServiceLogInput(
+        vehicleId: d.vehicleId,
+        doneOn: d.doneOn,
+        km: d.km!,
+        note: d.note,
+        cost: cost == null ? null : Rupiah(cost),
+        itemIds: ids,
+      ),
+      expenseDescription: serviceExpense(vehicle?.name ?? ''),
+    );
   }
 
   TransactionInput _transaction(TransactionDraft d) => TransactionInput(

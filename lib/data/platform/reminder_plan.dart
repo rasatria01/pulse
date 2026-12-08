@@ -3,6 +3,7 @@ import '../../core/local_date.dart';
 import '../../domain/entities/action_item.dart';
 import '../../domain/entities/recurring_occurrence.dart';
 import '../../domain/entities/recurring_rule.dart';
+import '../../domain/maintenance/due_calculator.dart';
 
 typedef TimeOfDayHm = ({int hour, int minute});
 
@@ -58,6 +59,42 @@ DateTime? occurrenceReminderAt(
     return null;
   }
   return _ifFuture(_localAt(occurrence.occurrenceDate, dueTime), nowUtc);
+}
+
+/// A maintenance item rings at [dueTime] on the day it falls due: the earlier
+/// of its time limit and the day its km limit is predicted. Disabled or not
+/// yet known: no reminder. One already late was shown in the app.
+DateTime? maintenanceReminderAt(
+  MaintenanceDue due, {
+  required bool enabled,
+  required DateTime nowUtc,
+  required TimeOfDayHm dueTime,
+}) {
+  final day = due.dueOn;
+  if (!enabled || day == null) return null;
+  return _ifFuture(_localAt(day, dueTime), nowUtc);
+}
+
+/// How long km may go unread before the nudge, and how often it repeats.
+const kmNudgeDays = 14;
+const _nudgeEvery = 7;
+
+/// "Update km" rings [kmNudgeDays] after the last reading, then weekly until a
+/// new one comes.
+DateTime kmNudgeAt(
+  LocalDate lastReadOn, {
+  required LocalDate today,
+  required DateTime nowUtc,
+  required TimeOfDayHm dueTime,
+}) {
+  var day = lastReadOn.addDays(kmNudgeDays);
+  if (day.isBefore(today)) {
+    final late = day.daysUntil(today);
+    day = day.addDays((late + _nudgeEvery - 1) ~/ _nudgeEvery * _nudgeEvery);
+  }
+  var at = _localAt(day, dueTime);
+  if (!at.isAfter(nowUtc)) at = _localAt(day.addDays(_nudgeEvery), dueTime);
+  return at;
 }
 
 /// Wall time on [day] in the device timezone, as a UTC instant.

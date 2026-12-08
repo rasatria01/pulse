@@ -29,6 +29,9 @@ class _Alarms implements ReminderScheduler {
   }
 
   @override
+  Future<void> scheduleMaintenance(String vehicleId) async {}
+
+  @override
   Future<void> cancel(int notifId) async => rules.remove(notifId);
 
   @override

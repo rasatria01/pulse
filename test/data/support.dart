@@ -7,6 +7,8 @@ import 'package:pulse/data/db/app_database.dart';
 import 'package:pulse/data/platform/uuid_id_generator.dart';
 import 'package:pulse/data/repositories/drift_action_item_repository.dart';
 import 'package:pulse/data/repositories/drift_budget_repository.dart';
+import 'package:pulse/data/repositories/drift_maintenance_repository.dart';
+import 'package:pulse/data/repositories/drift_vehicle_repository.dart';
 import 'package:pulse/data/repositories/drift_category_repository.dart';
 import 'package:pulse/data/repositories/drift_note_repository.dart';
 import 'package:pulse/data/repositories/drift_recurring_repository.dart';
@@ -60,6 +62,8 @@ class Harness {
   late final budgets = DriftBudgetRepository(db, _clock, _ids);
   late final recurring = DriftRecurringRepository(db, _clock, _ids);
   late final search = DriftSearchRepository(db);
+  late final vehicles = DriftVehicleRepository(db, _clock, _ids);
+  late final maintenance = DriftMaintenanceRepository(db, _clock, _ids);
 
   Future<Wallet> cash() async => (await wallets.watchAll().first).first.wallet;
 

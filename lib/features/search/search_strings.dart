@@ -7,6 +7,8 @@ abstract final class SearchStrings {
   static const transactions = 'Transactions';
   static const tasks = 'Tasks';
   static const notes = 'Notes';
+  static const vehicles = 'Kendaraan';
+  static const serviceLogs = 'Servis';
   static const untitled = 'No description';
   static const noResults = 'No matches';
   static const noResultsBody = 'Try fewer words, or another type.';

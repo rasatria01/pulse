@@ -4,11 +4,15 @@ abstract final class SettingsStrings {
   static const about = 'About';
 
   /// Keep equal to pubspec.yaml; test/tool/update_safety_test.dart checks.
-  static const version = 'Version 1.1';
+  static const version = 'Version 1.2';
   static const themeSystem = 'System';
   static const themeLight = 'Light';
   static const themeDark = 'Dark';
   static const theme = 'Theme';
+
+  static const vehicles = 'Kendaraan';
+  static const vehiclesHint =
+      'Jadwal servis motor dan mobil, dengan pengingat km dan waktu.';
 
   static const reminders = 'Reminders';
   static const dueTime = 'Due date reminder time';

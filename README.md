@@ -2,7 +2,7 @@
 
 *Menata laku, setiap waktu.*
 
-Offline money, tasks and notes. Android only (`app.melatime`, Android 8+). No INTERNET permission in release.
+Offline money, tasks, notes and vehicle maintenance. Android only (`app.melatime`, Android 8+). No INTERNET permission in release.
 
 ```
 flutter pub get

@@ -32,7 +32,7 @@ void main() {
         (await copy.customSelect(sql).getSingle()).data.values.single;
     expect(await value('PRAGMA integrity_check'), 'ok');
     expect(await value('PRAGMA application_id'), AppDatabase.applicationId);
-    expect(await value('PRAGMA user_version'), 1);
+    expect(await value('PRAGMA user_version'), 2);
     expect(await value('SELECT title FROM action_items'), 'Kept');
   });
 }

@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class Wallets extends Table with TableInfo {
+class Wallets extends Table with TableInfo<Wallets, WalletsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -163,8 +163,70 @@ class Wallets extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  WalletsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
+      aliases: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aliases'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      initialBalance: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}initial_balance'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      includeInTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}include_in_total'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_archived'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -176,7 +238,460 @@ class Wallets extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Categories extends Table with TableInfo {
+class WalletsData extends DataClass implements Insertable<WalletsData> {
+  final String id;
+  final String name;
+  final String slug;
+  final String aliases;
+  final String kind;
+  final int initialBalance;
+  final int color;
+  final String icon;
+  final int includeInTotal;
+  final int isDefault;
+  final int isArchived;
+  final int sortOrder;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const WalletsData({
+    required this.id,
+    required this.name,
+    required this.slug,
+    required this.aliases,
+    required this.kind,
+    required this.initialBalance,
+    required this.color,
+    required this.icon,
+    required this.includeInTotal,
+    required this.isDefault,
+    required this.isArchived,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['slug'] = Variable<String>(slug);
+    map['aliases'] = Variable<String>(aliases);
+    map['kind'] = Variable<String>(kind);
+    map['initial_balance'] = Variable<int>(initialBalance);
+    map['color'] = Variable<int>(color);
+    map['icon'] = Variable<String>(icon);
+    map['include_in_total'] = Variable<int>(includeInTotal);
+    map['is_default'] = Variable<int>(isDefault);
+    map['is_archived'] = Variable<int>(isArchived);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  WalletsCompanion toCompanion(bool nullToAbsent) {
+    return WalletsCompanion(
+      id: Value(id),
+      name: Value(name),
+      slug: Value(slug),
+      aliases: Value(aliases),
+      kind: Value(kind),
+      initialBalance: Value(initialBalance),
+      color: Value(color),
+      icon: Value(icon),
+      includeInTotal: Value(includeInTotal),
+      isDefault: Value(isDefault),
+      isArchived: Value(isArchived),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory WalletsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletsData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      slug: serializer.fromJson<String>(json['slug']),
+      aliases: serializer.fromJson<String>(json['aliases']),
+      kind: serializer.fromJson<String>(json['kind']),
+      initialBalance: serializer.fromJson<int>(json['initialBalance']),
+      color: serializer.fromJson<int>(json['color']),
+      icon: serializer.fromJson<String>(json['icon']),
+      includeInTotal: serializer.fromJson<int>(json['includeInTotal']),
+      isDefault: serializer.fromJson<int>(json['isDefault']),
+      isArchived: serializer.fromJson<int>(json['isArchived']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'slug': serializer.toJson<String>(slug),
+      'aliases': serializer.toJson<String>(aliases),
+      'kind': serializer.toJson<String>(kind),
+      'initialBalance': serializer.toJson<int>(initialBalance),
+      'color': serializer.toJson<int>(color),
+      'icon': serializer.toJson<String>(icon),
+      'includeInTotal': serializer.toJson<int>(includeInTotal),
+      'isDefault': serializer.toJson<int>(isDefault),
+      'isArchived': serializer.toJson<int>(isArchived),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  WalletsData copyWith({
+    String? id,
+    String? name,
+    String? slug,
+    String? aliases,
+    String? kind,
+    int? initialBalance,
+    int? color,
+    String? icon,
+    int? includeInTotal,
+    int? isDefault,
+    int? isArchived,
+    int? sortOrder,
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => WalletsData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    slug: slug ?? this.slug,
+    aliases: aliases ?? this.aliases,
+    kind: kind ?? this.kind,
+    initialBalance: initialBalance ?? this.initialBalance,
+    color: color ?? this.color,
+    icon: icon ?? this.icon,
+    includeInTotal: includeInTotal ?? this.includeInTotal,
+    isDefault: isDefault ?? this.isDefault,
+    isArchived: isArchived ?? this.isArchived,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  WalletsData copyWithCompanion(WalletsCompanion data) {
+    return WalletsData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      slug: data.slug.present ? data.slug.value : this.slug,
+      aliases: data.aliases.present ? data.aliases.value : this.aliases,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      initialBalance: data.initialBalance.present
+          ? data.initialBalance.value
+          : this.initialBalance,
+      color: data.color.present ? data.color.value : this.color,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      includeInTotal: data.includeInTotal.present
+          ? data.includeInTotal.value
+          : this.includeInTotal,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletsData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('aliases: $aliases, ')
+          ..write('kind: $kind, ')
+          ..write('initialBalance: $initialBalance, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('includeInTotal: $includeInTotal, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    slug,
+    aliases,
+    kind,
+    initialBalance,
+    color,
+    icon,
+    includeInTotal,
+    isDefault,
+    isArchived,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletsData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.slug == this.slug &&
+          other.aliases == this.aliases &&
+          other.kind == this.kind &&
+          other.initialBalance == this.initialBalance &&
+          other.color == this.color &&
+          other.icon == this.icon &&
+          other.includeInTotal == this.includeInTotal &&
+          other.isDefault == this.isDefault &&
+          other.isArchived == this.isArchived &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class WalletsCompanion extends UpdateCompanion<WalletsData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> slug;
+  final Value<String> aliases;
+  final Value<String> kind;
+  final Value<int> initialBalance;
+  final Value<int> color;
+  final Value<String> icon;
+  final Value<int> includeInTotal;
+  final Value<int> isDefault;
+  final Value<int> isArchived;
+  final Value<int> sortOrder;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const WalletsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.slug = const Value.absent(),
+    this.aliases = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.initialBalance = const Value.absent(),
+    this.color = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.includeInTotal = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletsCompanion.insert({
+    required String id,
+    required String name,
+    required String slug,
+    this.aliases = const Value.absent(),
+    required String kind,
+    this.initialBalance = const Value.absent(),
+    required int color,
+    required String icon,
+    this.includeInTotal = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       slug = Value(slug),
+       kind = Value(kind),
+       color = Value(color),
+       icon = Value(icon),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<WalletsData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? slug,
+    Expression<String>? aliases,
+    Expression<String>? kind,
+    Expression<int>? initialBalance,
+    Expression<int>? color,
+    Expression<String>? icon,
+    Expression<int>? includeInTotal,
+    Expression<int>? isDefault,
+    Expression<int>? isArchived,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (slug != null) 'slug': slug,
+      if (aliases != null) 'aliases': aliases,
+      if (kind != null) 'kind': kind,
+      if (initialBalance != null) 'initial_balance': initialBalance,
+      if (color != null) 'color': color,
+      if (icon != null) 'icon': icon,
+      if (includeInTotal != null) 'include_in_total': includeInTotal,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? slug,
+    Value<String>? aliases,
+    Value<String>? kind,
+    Value<int>? initialBalance,
+    Value<int>? color,
+    Value<String>? icon,
+    Value<int>? includeInTotal,
+    Value<int>? isDefault,
+    Value<int>? isArchived,
+    Value<int>? sortOrder,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return WalletsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      slug: slug ?? this.slug,
+      aliases: aliases ?? this.aliases,
+      kind: kind ?? this.kind,
+      initialBalance: initialBalance ?? this.initialBalance,
+      color: color ?? this.color,
+      icon: icon ?? this.icon,
+      includeInTotal: includeInTotal ?? this.includeInTotal,
+      isDefault: isDefault ?? this.isDefault,
+      isArchived: isArchived ?? this.isArchived,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (aliases.present) {
+      map['aliases'] = Variable<String>(aliases.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (initialBalance.present) {
+      map['initial_balance'] = Variable<int>(initialBalance.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (includeInTotal.present) {
+      map['include_in_total'] = Variable<int>(includeInTotal.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<int>(isDefault.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<int>(isArchived.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('aliases: $aliases, ')
+          ..write('kind: $kind, ')
+          ..write('initialBalance: $initialBalance, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('includeInTotal: $includeInTotal, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Categories extends Table with TableInfo<Categories, CategoriesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -314,8 +829,62 @@ class Categories extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  CategoriesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoriesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
+      aliases: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aliases'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      isSystem: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_system'],
+      )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_archived'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -327,7 +896,410 @@ class Categories extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Notes extends Table with TableInfo {
+class CategoriesData extends DataClass implements Insertable<CategoriesData> {
+  final String id;
+  final String name;
+  final String slug;
+  final String aliases;
+  final String kind;
+  final int color;
+  final String icon;
+  final int isSystem;
+  final int isArchived;
+  final int sortOrder;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const CategoriesData({
+    required this.id,
+    required this.name,
+    required this.slug,
+    required this.aliases,
+    required this.kind,
+    required this.color,
+    required this.icon,
+    required this.isSystem,
+    required this.isArchived,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['slug'] = Variable<String>(slug);
+    map['aliases'] = Variable<String>(aliases);
+    map['kind'] = Variable<String>(kind);
+    map['color'] = Variable<int>(color);
+    map['icon'] = Variable<String>(icon);
+    map['is_system'] = Variable<int>(isSystem);
+    map['is_archived'] = Variable<int>(isArchived);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      id: Value(id),
+      name: Value(name),
+      slug: Value(slug),
+      aliases: Value(aliases),
+      kind: Value(kind),
+      color: Value(color),
+      icon: Value(icon),
+      isSystem: Value(isSystem),
+      isArchived: Value(isArchived),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory CategoriesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CategoriesData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      slug: serializer.fromJson<String>(json['slug']),
+      aliases: serializer.fromJson<String>(json['aliases']),
+      kind: serializer.fromJson<String>(json['kind']),
+      color: serializer.fromJson<int>(json['color']),
+      icon: serializer.fromJson<String>(json['icon']),
+      isSystem: serializer.fromJson<int>(json['isSystem']),
+      isArchived: serializer.fromJson<int>(json['isArchived']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'slug': serializer.toJson<String>(slug),
+      'aliases': serializer.toJson<String>(aliases),
+      'kind': serializer.toJson<String>(kind),
+      'color': serializer.toJson<int>(color),
+      'icon': serializer.toJson<String>(icon),
+      'isSystem': serializer.toJson<int>(isSystem),
+      'isArchived': serializer.toJson<int>(isArchived),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  CategoriesData copyWith({
+    String? id,
+    String? name,
+    String? slug,
+    String? aliases,
+    String? kind,
+    int? color,
+    String? icon,
+    int? isSystem,
+    int? isArchived,
+    int? sortOrder,
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => CategoriesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    slug: slug ?? this.slug,
+    aliases: aliases ?? this.aliases,
+    kind: kind ?? this.kind,
+    color: color ?? this.color,
+    icon: icon ?? this.icon,
+    isSystem: isSystem ?? this.isSystem,
+    isArchived: isArchived ?? this.isArchived,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  CategoriesData copyWithCompanion(CategoriesCompanion data) {
+    return CategoriesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      slug: data.slug.present ? data.slug.value : this.slug,
+      aliases: data.aliases.present ? data.aliases.value : this.aliases,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      color: data.color.present ? data.color.value : this.color,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      isSystem: data.isSystem.present ? data.isSystem.value : this.isSystem,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('aliases: $aliases, ')
+          ..write('kind: $kind, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    slug,
+    aliases,
+    kind,
+    color,
+    icon,
+    isSystem,
+    isArchived,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CategoriesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.slug == this.slug &&
+          other.aliases == this.aliases &&
+          other.kind == this.kind &&
+          other.color == this.color &&
+          other.icon == this.icon &&
+          other.isSystem == this.isSystem &&
+          other.isArchived == this.isArchived &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class CategoriesCompanion extends UpdateCompanion<CategoriesData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> slug;
+  final Value<String> aliases;
+  final Value<String> kind;
+  final Value<int> color;
+  final Value<String> icon;
+  final Value<int> isSystem;
+  final Value<int> isArchived;
+  final Value<int> sortOrder;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.slug = const Value.absent(),
+    this.aliases = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.color = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.isSystem = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required String id,
+    required String name,
+    required String slug,
+    this.aliases = const Value.absent(),
+    required String kind,
+    required int color,
+    required String icon,
+    this.isSystem = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       slug = Value(slug),
+       kind = Value(kind),
+       color = Value(color),
+       icon = Value(icon),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CategoriesData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? slug,
+    Expression<String>? aliases,
+    Expression<String>? kind,
+    Expression<int>? color,
+    Expression<String>? icon,
+    Expression<int>? isSystem,
+    Expression<int>? isArchived,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (slug != null) 'slug': slug,
+      if (aliases != null) 'aliases': aliases,
+      if (kind != null) 'kind': kind,
+      if (color != null) 'color': color,
+      if (icon != null) 'icon': icon,
+      if (isSystem != null) 'is_system': isSystem,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? slug,
+    Value<String>? aliases,
+    Value<String>? kind,
+    Value<int>? color,
+    Value<String>? icon,
+    Value<int>? isSystem,
+    Value<int>? isArchived,
+    Value<int>? sortOrder,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      slug: slug ?? this.slug,
+      aliases: aliases ?? this.aliases,
+      kind: kind ?? this.kind,
+      color: color ?? this.color,
+      icon: icon ?? this.icon,
+      isSystem: isSystem ?? this.isSystem,
+      isArchived: isArchived ?? this.isArchived,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (aliases.present) {
+      map['aliases'] = Variable<String>(aliases.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (isSystem.present) {
+      map['is_system'] = Variable<int>(isSystem.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<int>(isArchived.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('aliases: $aliases, ')
+          ..write('kind: $kind, ')
+          ..write('color: $color, ')
+          ..write('icon: $icon, ')
+          ..write('isSystem: $isSystem, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Notes extends Table with TableInfo<Notes, NotesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -430,8 +1402,46 @@ class Notes extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  NotesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      dailyDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}daily_date'],
+      ),
+      isPinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_pinned'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -447,7 +1457,315 @@ class Notes extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class ActionItems extends Table with TableInfo {
+class NotesData extends DataClass implements Insertable<NotesData> {
+  final String id;
+  final String title;
+  final String body;
+  final String kind;
+  final String? dailyDate;
+  final int isPinned;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const NotesData({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.kind,
+    this.dailyDate,
+    required this.isPinned,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || dailyDate != null) {
+      map['daily_date'] = Variable<String>(dailyDate);
+    }
+    map['is_pinned'] = Variable<int>(isPinned);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  NotesCompanion toCompanion(bool nullToAbsent) {
+    return NotesCompanion(
+      id: Value(id),
+      title: Value(title),
+      body: Value(body),
+      kind: Value(kind),
+      dailyDate: dailyDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyDate),
+      isPinned: Value(isPinned),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory NotesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotesData(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      kind: serializer.fromJson<String>(json['kind']),
+      dailyDate: serializer.fromJson<String?>(json['dailyDate']),
+      isPinned: serializer.fromJson<int>(json['isPinned']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'kind': serializer.toJson<String>(kind),
+      'dailyDate': serializer.toJson<String?>(dailyDate),
+      'isPinned': serializer.toJson<int>(isPinned),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  NotesData copyWith({
+    String? id,
+    String? title,
+    String? body,
+    String? kind,
+    Value<String?> dailyDate = const Value.absent(),
+    int? isPinned,
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => NotesData(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    kind: kind ?? this.kind,
+    dailyDate: dailyDate.present ? dailyDate.value : this.dailyDate,
+    isPinned: isPinned ?? this.isPinned,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  NotesData copyWithCompanion(NotesCompanion data) {
+    return NotesData(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      dailyDate: data.dailyDate.present ? data.dailyDate.value : this.dailyDate,
+      isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotesData(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('kind: $kind, ')
+          ..write('dailyDate: $dailyDate, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    body,
+    kind,
+    dailyDate,
+    isPinned,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotesData &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.kind == this.kind &&
+          other.dailyDate == this.dailyDate &&
+          other.isPinned == this.isPinned &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class NotesCompanion extends UpdateCompanion<NotesData> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> kind;
+  final Value<String?> dailyDate;
+  final Value<int> isPinned;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const NotesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.dailyDate = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NotesCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.dailyDate = const Value.absent(),
+    this.isPinned = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<NotesData> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? kind,
+    Expression<String>? dailyDate,
+    Expression<int>? isPinned,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (kind != null) 'kind': kind,
+      if (dailyDate != null) 'daily_date': dailyDate,
+      if (isPinned != null) 'is_pinned': isPinned,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NotesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? kind,
+    Value<String?>? dailyDate,
+    Value<int>? isPinned,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return NotesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      kind: kind ?? this.kind,
+      dailyDate: dailyDate ?? this.dailyDate,
+      isPinned: isPinned ?? this.isPinned,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (dailyDate.present) {
+      map['daily_date'] = Variable<String>(dailyDate.value);
+    }
+    if (isPinned.present) {
+      map['is_pinned'] = Variable<int>(isPinned.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('kind: $kind, ')
+          ..write('dailyDate: $dailyDate, ')
+          ..write('isPinned: $isPinned, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ActionItems extends Table with TableInfo<ActionItems, ActionItemsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -658,8 +1976,94 @@ class ActionItems extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  ActionItemsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActionItemsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_date'],
+      ),
+      scheduledStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scheduled_start'],
+      ),
+      scheduledEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scheduled_end'],
+      ),
+      reminderOffsetMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reminder_offset_min'],
+      ),
+      notifId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notif_id'],
+      ),
+      linkedAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}linked_amount'],
+      ),
+      linkedWalletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}linked_wallet_id'],
+      ),
+      linkedCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}linked_category_id'],
+      ),
+      billStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bill_status'],
+      ),
+      sourceNoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_note_id'],
+      ),
+      sourceBlockId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_block_id'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_at'],
+      ),
+      rawInput: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_input'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -676,7 +2080,671 @@ class ActionItems extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Transactions extends Table with TableInfo {
+class ActionItemsData extends DataClass implements Insertable<ActionItemsData> {
+  final String id;
+  final String title;
+  final String body;
+  final String status;
+  final int priority;
+  final String? dueDate;
+  final int? scheduledStart;
+  final int? scheduledEnd;
+  final int? reminderOffsetMin;
+  final int? notifId;
+  final int? linkedAmount;
+  final String? linkedWalletId;
+  final String? linkedCategoryId;
+  final String? billStatus;
+  final String? sourceNoteId;
+  final String? sourceBlockId;
+  final int? completedAt;
+  final String? rawInput;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const ActionItemsData({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.status,
+    required this.priority,
+    this.dueDate,
+    this.scheduledStart,
+    this.scheduledEnd,
+    this.reminderOffsetMin,
+    this.notifId,
+    this.linkedAmount,
+    this.linkedWalletId,
+    this.linkedCategoryId,
+    this.billStatus,
+    this.sourceNoteId,
+    this.sourceBlockId,
+    this.completedAt,
+    this.rawInput,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['status'] = Variable<String>(status);
+    map['priority'] = Variable<int>(priority);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<String>(dueDate);
+    }
+    if (!nullToAbsent || scheduledStart != null) {
+      map['scheduled_start'] = Variable<int>(scheduledStart);
+    }
+    if (!nullToAbsent || scheduledEnd != null) {
+      map['scheduled_end'] = Variable<int>(scheduledEnd);
+    }
+    if (!nullToAbsent || reminderOffsetMin != null) {
+      map['reminder_offset_min'] = Variable<int>(reminderOffsetMin);
+    }
+    if (!nullToAbsent || notifId != null) {
+      map['notif_id'] = Variable<int>(notifId);
+    }
+    if (!nullToAbsent || linkedAmount != null) {
+      map['linked_amount'] = Variable<int>(linkedAmount);
+    }
+    if (!nullToAbsent || linkedWalletId != null) {
+      map['linked_wallet_id'] = Variable<String>(linkedWalletId);
+    }
+    if (!nullToAbsent || linkedCategoryId != null) {
+      map['linked_category_id'] = Variable<String>(linkedCategoryId);
+    }
+    if (!nullToAbsent || billStatus != null) {
+      map['bill_status'] = Variable<String>(billStatus);
+    }
+    if (!nullToAbsent || sourceNoteId != null) {
+      map['source_note_id'] = Variable<String>(sourceNoteId);
+    }
+    if (!nullToAbsent || sourceBlockId != null) {
+      map['source_block_id'] = Variable<String>(sourceBlockId);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<int>(completedAt);
+    }
+    if (!nullToAbsent || rawInput != null) {
+      map['raw_input'] = Variable<String>(rawInput);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  ActionItemsCompanion toCompanion(bool nullToAbsent) {
+    return ActionItemsCompanion(
+      id: Value(id),
+      title: Value(title),
+      body: Value(body),
+      status: Value(status),
+      priority: Value(priority),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      scheduledStart: scheduledStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledStart),
+      scheduledEnd: scheduledEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledEnd),
+      reminderOffsetMin: reminderOffsetMin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderOffsetMin),
+      notifId: notifId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notifId),
+      linkedAmount: linkedAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedAmount),
+      linkedWalletId: linkedWalletId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedWalletId),
+      linkedCategoryId: linkedCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedCategoryId),
+      billStatus: billStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(billStatus),
+      sourceNoteId: sourceNoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceNoteId),
+      sourceBlockId: sourceBlockId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceBlockId),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      rawInput: rawInput == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rawInput),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory ActionItemsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActionItemsData(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      status: serializer.fromJson<String>(json['status']),
+      priority: serializer.fromJson<int>(json['priority']),
+      dueDate: serializer.fromJson<String?>(json['dueDate']),
+      scheduledStart: serializer.fromJson<int?>(json['scheduledStart']),
+      scheduledEnd: serializer.fromJson<int?>(json['scheduledEnd']),
+      reminderOffsetMin: serializer.fromJson<int?>(json['reminderOffsetMin']),
+      notifId: serializer.fromJson<int?>(json['notifId']),
+      linkedAmount: serializer.fromJson<int?>(json['linkedAmount']),
+      linkedWalletId: serializer.fromJson<String?>(json['linkedWalletId']),
+      linkedCategoryId: serializer.fromJson<String?>(json['linkedCategoryId']),
+      billStatus: serializer.fromJson<String?>(json['billStatus']),
+      sourceNoteId: serializer.fromJson<String?>(json['sourceNoteId']),
+      sourceBlockId: serializer.fromJson<String?>(json['sourceBlockId']),
+      completedAt: serializer.fromJson<int?>(json['completedAt']),
+      rawInput: serializer.fromJson<String?>(json['rawInput']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'status': serializer.toJson<String>(status),
+      'priority': serializer.toJson<int>(priority),
+      'dueDate': serializer.toJson<String?>(dueDate),
+      'scheduledStart': serializer.toJson<int?>(scheduledStart),
+      'scheduledEnd': serializer.toJson<int?>(scheduledEnd),
+      'reminderOffsetMin': serializer.toJson<int?>(reminderOffsetMin),
+      'notifId': serializer.toJson<int?>(notifId),
+      'linkedAmount': serializer.toJson<int?>(linkedAmount),
+      'linkedWalletId': serializer.toJson<String?>(linkedWalletId),
+      'linkedCategoryId': serializer.toJson<String?>(linkedCategoryId),
+      'billStatus': serializer.toJson<String?>(billStatus),
+      'sourceNoteId': serializer.toJson<String?>(sourceNoteId),
+      'sourceBlockId': serializer.toJson<String?>(sourceBlockId),
+      'completedAt': serializer.toJson<int?>(completedAt),
+      'rawInput': serializer.toJson<String?>(rawInput),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  ActionItemsData copyWith({
+    String? id,
+    String? title,
+    String? body,
+    String? status,
+    int? priority,
+    Value<String?> dueDate = const Value.absent(),
+    Value<int?> scheduledStart = const Value.absent(),
+    Value<int?> scheduledEnd = const Value.absent(),
+    Value<int?> reminderOffsetMin = const Value.absent(),
+    Value<int?> notifId = const Value.absent(),
+    Value<int?> linkedAmount = const Value.absent(),
+    Value<String?> linkedWalletId = const Value.absent(),
+    Value<String?> linkedCategoryId = const Value.absent(),
+    Value<String?> billStatus = const Value.absent(),
+    Value<String?> sourceNoteId = const Value.absent(),
+    Value<String?> sourceBlockId = const Value.absent(),
+    Value<int?> completedAt = const Value.absent(),
+    Value<String?> rawInput = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => ActionItemsData(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    status: status ?? this.status,
+    priority: priority ?? this.priority,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    scheduledStart: scheduledStart.present
+        ? scheduledStart.value
+        : this.scheduledStart,
+    scheduledEnd: scheduledEnd.present ? scheduledEnd.value : this.scheduledEnd,
+    reminderOffsetMin: reminderOffsetMin.present
+        ? reminderOffsetMin.value
+        : this.reminderOffsetMin,
+    notifId: notifId.present ? notifId.value : this.notifId,
+    linkedAmount: linkedAmount.present ? linkedAmount.value : this.linkedAmount,
+    linkedWalletId: linkedWalletId.present
+        ? linkedWalletId.value
+        : this.linkedWalletId,
+    linkedCategoryId: linkedCategoryId.present
+        ? linkedCategoryId.value
+        : this.linkedCategoryId,
+    billStatus: billStatus.present ? billStatus.value : this.billStatus,
+    sourceNoteId: sourceNoteId.present ? sourceNoteId.value : this.sourceNoteId,
+    sourceBlockId: sourceBlockId.present
+        ? sourceBlockId.value
+        : this.sourceBlockId,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    rawInput: rawInput.present ? rawInput.value : this.rawInput,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  ActionItemsData copyWithCompanion(ActionItemsCompanion data) {
+    return ActionItemsData(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      status: data.status.present ? data.status.value : this.status,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      scheduledStart: data.scheduledStart.present
+          ? data.scheduledStart.value
+          : this.scheduledStart,
+      scheduledEnd: data.scheduledEnd.present
+          ? data.scheduledEnd.value
+          : this.scheduledEnd,
+      reminderOffsetMin: data.reminderOffsetMin.present
+          ? data.reminderOffsetMin.value
+          : this.reminderOffsetMin,
+      notifId: data.notifId.present ? data.notifId.value : this.notifId,
+      linkedAmount: data.linkedAmount.present
+          ? data.linkedAmount.value
+          : this.linkedAmount,
+      linkedWalletId: data.linkedWalletId.present
+          ? data.linkedWalletId.value
+          : this.linkedWalletId,
+      linkedCategoryId: data.linkedCategoryId.present
+          ? data.linkedCategoryId.value
+          : this.linkedCategoryId,
+      billStatus: data.billStatus.present
+          ? data.billStatus.value
+          : this.billStatus,
+      sourceNoteId: data.sourceNoteId.present
+          ? data.sourceNoteId.value
+          : this.sourceNoteId,
+      sourceBlockId: data.sourceBlockId.present
+          ? data.sourceBlockId.value
+          : this.sourceBlockId,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      rawInput: data.rawInput.present ? data.rawInput.value : this.rawInput,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActionItemsData(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('scheduledStart: $scheduledStart, ')
+          ..write('scheduledEnd: $scheduledEnd, ')
+          ..write('reminderOffsetMin: $reminderOffsetMin, ')
+          ..write('notifId: $notifId, ')
+          ..write('linkedAmount: $linkedAmount, ')
+          ..write('linkedWalletId: $linkedWalletId, ')
+          ..write('linkedCategoryId: $linkedCategoryId, ')
+          ..write('billStatus: $billStatus, ')
+          ..write('sourceNoteId: $sourceNoteId, ')
+          ..write('sourceBlockId: $sourceBlockId, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('rawInput: $rawInput, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    title,
+    body,
+    status,
+    priority,
+    dueDate,
+    scheduledStart,
+    scheduledEnd,
+    reminderOffsetMin,
+    notifId,
+    linkedAmount,
+    linkedWalletId,
+    linkedCategoryId,
+    billStatus,
+    sourceNoteId,
+    sourceBlockId,
+    completedAt,
+    rawInput,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActionItemsData &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.status == this.status &&
+          other.priority == this.priority &&
+          other.dueDate == this.dueDate &&
+          other.scheduledStart == this.scheduledStart &&
+          other.scheduledEnd == this.scheduledEnd &&
+          other.reminderOffsetMin == this.reminderOffsetMin &&
+          other.notifId == this.notifId &&
+          other.linkedAmount == this.linkedAmount &&
+          other.linkedWalletId == this.linkedWalletId &&
+          other.linkedCategoryId == this.linkedCategoryId &&
+          other.billStatus == this.billStatus &&
+          other.sourceNoteId == this.sourceNoteId &&
+          other.sourceBlockId == this.sourceBlockId &&
+          other.completedAt == this.completedAt &&
+          other.rawInput == this.rawInput &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class ActionItemsCompanion extends UpdateCompanion<ActionItemsData> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<String> status;
+  final Value<int> priority;
+  final Value<String?> dueDate;
+  final Value<int?> scheduledStart;
+  final Value<int?> scheduledEnd;
+  final Value<int?> reminderOffsetMin;
+  final Value<int?> notifId;
+  final Value<int?> linkedAmount;
+  final Value<String?> linkedWalletId;
+  final Value<String?> linkedCategoryId;
+  final Value<String?> billStatus;
+  final Value<String?> sourceNoteId;
+  final Value<String?> sourceBlockId;
+  final Value<int?> completedAt;
+  final Value<String?> rawInput;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const ActionItemsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.status = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.scheduledStart = const Value.absent(),
+    this.scheduledEnd = const Value.absent(),
+    this.reminderOffsetMin = const Value.absent(),
+    this.notifId = const Value.absent(),
+    this.linkedAmount = const Value.absent(),
+    this.linkedWalletId = const Value.absent(),
+    this.linkedCategoryId = const Value.absent(),
+    this.billStatus = const Value.absent(),
+    this.sourceNoteId = const Value.absent(),
+    this.sourceBlockId = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rawInput = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActionItemsCompanion.insert({
+    required String id,
+    required String title,
+    this.body = const Value.absent(),
+    this.status = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.scheduledStart = const Value.absent(),
+    this.scheduledEnd = const Value.absent(),
+    this.reminderOffsetMin = const Value.absent(),
+    this.notifId = const Value.absent(),
+    this.linkedAmount = const Value.absent(),
+    this.linkedWalletId = const Value.absent(),
+    this.linkedCategoryId = const Value.absent(),
+    this.billStatus = const Value.absent(),
+    this.sourceNoteId = const Value.absent(),
+    this.sourceBlockId = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.rawInput = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ActionItemsData> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<String>? status,
+    Expression<int>? priority,
+    Expression<String>? dueDate,
+    Expression<int>? scheduledStart,
+    Expression<int>? scheduledEnd,
+    Expression<int>? reminderOffsetMin,
+    Expression<int>? notifId,
+    Expression<int>? linkedAmount,
+    Expression<String>? linkedWalletId,
+    Expression<String>? linkedCategoryId,
+    Expression<String>? billStatus,
+    Expression<String>? sourceNoteId,
+    Expression<String>? sourceBlockId,
+    Expression<int>? completedAt,
+    Expression<String>? rawInput,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (status != null) 'status': status,
+      if (priority != null) 'priority': priority,
+      if (dueDate != null) 'due_date': dueDate,
+      if (scheduledStart != null) 'scheduled_start': scheduledStart,
+      if (scheduledEnd != null) 'scheduled_end': scheduledEnd,
+      if (reminderOffsetMin != null) 'reminder_offset_min': reminderOffsetMin,
+      if (notifId != null) 'notif_id': notifId,
+      if (linkedAmount != null) 'linked_amount': linkedAmount,
+      if (linkedWalletId != null) 'linked_wallet_id': linkedWalletId,
+      if (linkedCategoryId != null) 'linked_category_id': linkedCategoryId,
+      if (billStatus != null) 'bill_status': billStatus,
+      if (sourceNoteId != null) 'source_note_id': sourceNoteId,
+      if (sourceBlockId != null) 'source_block_id': sourceBlockId,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (rawInput != null) 'raw_input': rawInput,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActionItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? body,
+    Value<String>? status,
+    Value<int>? priority,
+    Value<String?>? dueDate,
+    Value<int?>? scheduledStart,
+    Value<int?>? scheduledEnd,
+    Value<int?>? reminderOffsetMin,
+    Value<int?>? notifId,
+    Value<int?>? linkedAmount,
+    Value<String?>? linkedWalletId,
+    Value<String?>? linkedCategoryId,
+    Value<String?>? billStatus,
+    Value<String?>? sourceNoteId,
+    Value<String?>? sourceBlockId,
+    Value<int?>? completedAt,
+    Value<String?>? rawInput,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return ActionItemsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      status: status ?? this.status,
+      priority: priority ?? this.priority,
+      dueDate: dueDate ?? this.dueDate,
+      scheduledStart: scheduledStart ?? this.scheduledStart,
+      scheduledEnd: scheduledEnd ?? this.scheduledEnd,
+      reminderOffsetMin: reminderOffsetMin ?? this.reminderOffsetMin,
+      notifId: notifId ?? this.notifId,
+      linkedAmount: linkedAmount ?? this.linkedAmount,
+      linkedWalletId: linkedWalletId ?? this.linkedWalletId,
+      linkedCategoryId: linkedCategoryId ?? this.linkedCategoryId,
+      billStatus: billStatus ?? this.billStatus,
+      sourceNoteId: sourceNoteId ?? this.sourceNoteId,
+      sourceBlockId: sourceBlockId ?? this.sourceBlockId,
+      completedAt: completedAt ?? this.completedAt,
+      rawInput: rawInput ?? this.rawInput,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (scheduledStart.present) {
+      map['scheduled_start'] = Variable<int>(scheduledStart.value);
+    }
+    if (scheduledEnd.present) {
+      map['scheduled_end'] = Variable<int>(scheduledEnd.value);
+    }
+    if (reminderOffsetMin.present) {
+      map['reminder_offset_min'] = Variable<int>(reminderOffsetMin.value);
+    }
+    if (notifId.present) {
+      map['notif_id'] = Variable<int>(notifId.value);
+    }
+    if (linkedAmount.present) {
+      map['linked_amount'] = Variable<int>(linkedAmount.value);
+    }
+    if (linkedWalletId.present) {
+      map['linked_wallet_id'] = Variable<String>(linkedWalletId.value);
+    }
+    if (linkedCategoryId.present) {
+      map['linked_category_id'] = Variable<String>(linkedCategoryId.value);
+    }
+    if (billStatus.present) {
+      map['bill_status'] = Variable<String>(billStatus.value);
+    }
+    if (sourceNoteId.present) {
+      map['source_note_id'] = Variable<String>(sourceNoteId.value);
+    }
+    if (sourceBlockId.present) {
+      map['source_block_id'] = Variable<String>(sourceBlockId.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<int>(completedAt.value);
+    }
+    if (rawInput.present) {
+      map['raw_input'] = Variable<String>(rawInput.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActionItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('status: $status, ')
+          ..write('priority: $priority, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('scheduledStart: $scheduledStart, ')
+          ..write('scheduledEnd: $scheduledEnd, ')
+          ..write('reminderOffsetMin: $reminderOffsetMin, ')
+          ..write('notifId: $notifId, ')
+          ..write('linkedAmount: $linkedAmount, ')
+          ..write('linkedWalletId: $linkedWalletId, ')
+          ..write('linkedCategoryId: $linkedCategoryId, ')
+          ..write('billStatus: $billStatus, ')
+          ..write('sourceNoteId: $sourceNoteId, ')
+          ..write('sourceBlockId: $sourceBlockId, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('rawInput: $rawInput, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Transactions extends Table
+    with TableInfo<Transactions, TransactionsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -832,8 +2900,70 @@ class Transactions extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TransactionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TransactionsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      walletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wallet_id'],
+      )!,
+      toWalletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_wallet_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      occurredOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurred_on'],
+      )!,
+      parentTransactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_transaction_id'],
+      ),
+      sourceActionItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_action_item_id'],
+      ),
+      rawInput: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_input'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -849,7 +2979,501 @@ class Transactions extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Budgets extends Table with TableInfo {
+class TransactionsData extends DataClass
+    implements Insertable<TransactionsData> {
+  final String id;
+  final String type;
+  final int amount;
+  final String walletId;
+  final String? toWalletId;
+  final String? categoryId;
+  final String description;
+  final int occurredAt;
+  final String occurredOn;
+  final String? parentTransactionId;
+  final String? sourceActionItemId;
+  final String? rawInput;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const TransactionsData({
+    required this.id,
+    required this.type,
+    required this.amount,
+    required this.walletId,
+    this.toWalletId,
+    this.categoryId,
+    required this.description,
+    required this.occurredAt,
+    required this.occurredOn,
+    this.parentTransactionId,
+    this.sourceActionItemId,
+    this.rawInput,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['type'] = Variable<String>(type);
+    map['amount'] = Variable<int>(amount);
+    map['wallet_id'] = Variable<String>(walletId);
+    if (!nullToAbsent || toWalletId != null) {
+      map['to_wallet_id'] = Variable<String>(toWalletId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['description'] = Variable<String>(description);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['occurred_on'] = Variable<String>(occurredOn);
+    if (!nullToAbsent || parentTransactionId != null) {
+      map['parent_transaction_id'] = Variable<String>(parentTransactionId);
+    }
+    if (!nullToAbsent || sourceActionItemId != null) {
+      map['source_action_item_id'] = Variable<String>(sourceActionItemId);
+    }
+    if (!nullToAbsent || rawInput != null) {
+      map['raw_input'] = Variable<String>(rawInput);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  TransactionsCompanion toCompanion(bool nullToAbsent) {
+    return TransactionsCompanion(
+      id: Value(id),
+      type: Value(type),
+      amount: Value(amount),
+      walletId: Value(walletId),
+      toWalletId: toWalletId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toWalletId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      description: Value(description),
+      occurredAt: Value(occurredAt),
+      occurredOn: Value(occurredOn),
+      parentTransactionId: parentTransactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentTransactionId),
+      sourceActionItemId: sourceActionItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceActionItemId),
+      rawInput: rawInput == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rawInput),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory TransactionsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TransactionsData(
+      id: serializer.fromJson<String>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      amount: serializer.fromJson<int>(json['amount']),
+      walletId: serializer.fromJson<String>(json['walletId']),
+      toWalletId: serializer.fromJson<String?>(json['toWalletId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      description: serializer.fromJson<String>(json['description']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      occurredOn: serializer.fromJson<String>(json['occurredOn']),
+      parentTransactionId: serializer.fromJson<String?>(
+        json['parentTransactionId'],
+      ),
+      sourceActionItemId: serializer.fromJson<String?>(
+        json['sourceActionItemId'],
+      ),
+      rawInput: serializer.fromJson<String?>(json['rawInput']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer.toJson<String>(type),
+      'amount': serializer.toJson<int>(amount),
+      'walletId': serializer.toJson<String>(walletId),
+      'toWalletId': serializer.toJson<String?>(toWalletId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'description': serializer.toJson<String>(description),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'occurredOn': serializer.toJson<String>(occurredOn),
+      'parentTransactionId': serializer.toJson<String?>(parentTransactionId),
+      'sourceActionItemId': serializer.toJson<String?>(sourceActionItemId),
+      'rawInput': serializer.toJson<String?>(rawInput),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  TransactionsData copyWith({
+    String? id,
+    String? type,
+    int? amount,
+    String? walletId,
+    Value<String?> toWalletId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? description,
+    int? occurredAt,
+    String? occurredOn,
+    Value<String?> parentTransactionId = const Value.absent(),
+    Value<String?> sourceActionItemId = const Value.absent(),
+    Value<String?> rawInput = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => TransactionsData(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    amount: amount ?? this.amount,
+    walletId: walletId ?? this.walletId,
+    toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    description: description ?? this.description,
+    occurredAt: occurredAt ?? this.occurredAt,
+    occurredOn: occurredOn ?? this.occurredOn,
+    parentTransactionId: parentTransactionId.present
+        ? parentTransactionId.value
+        : this.parentTransactionId,
+    sourceActionItemId: sourceActionItemId.present
+        ? sourceActionItemId.value
+        : this.sourceActionItemId,
+    rawInput: rawInput.present ? rawInput.value : this.rawInput,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  TransactionsData copyWithCompanion(TransactionsCompanion data) {
+    return TransactionsData(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      walletId: data.walletId.present ? data.walletId.value : this.walletId,
+      toWalletId: data.toWalletId.present
+          ? data.toWalletId.value
+          : this.toWalletId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      occurredOn: data.occurredOn.present
+          ? data.occurredOn.value
+          : this.occurredOn,
+      parentTransactionId: data.parentTransactionId.present
+          ? data.parentTransactionId.value
+          : this.parentTransactionId,
+      sourceActionItemId: data.sourceActionItemId.present
+          ? data.sourceActionItemId.value
+          : this.sourceActionItemId,
+      rawInput: data.rawInput.present ? data.rawInput.value : this.rawInput,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionsData(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('walletId: $walletId, ')
+          ..write('toWalletId: $toWalletId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('description: $description, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('occurredOn: $occurredOn, ')
+          ..write('parentTransactionId: $parentTransactionId, ')
+          ..write('sourceActionItemId: $sourceActionItemId, ')
+          ..write('rawInput: $rawInput, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    amount,
+    walletId,
+    toWalletId,
+    categoryId,
+    description,
+    occurredAt,
+    occurredOn,
+    parentTransactionId,
+    sourceActionItemId,
+    rawInput,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TransactionsData &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.amount == this.amount &&
+          other.walletId == this.walletId &&
+          other.toWalletId == this.toWalletId &&
+          other.categoryId == this.categoryId &&
+          other.description == this.description &&
+          other.occurredAt == this.occurredAt &&
+          other.occurredOn == this.occurredOn &&
+          other.parentTransactionId == this.parentTransactionId &&
+          other.sourceActionItemId == this.sourceActionItemId &&
+          other.rawInput == this.rawInput &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class TransactionsCompanion extends UpdateCompanion<TransactionsData> {
+  final Value<String> id;
+  final Value<String> type;
+  final Value<int> amount;
+  final Value<String> walletId;
+  final Value<String?> toWalletId;
+  final Value<String?> categoryId;
+  final Value<String> description;
+  final Value<int> occurredAt;
+  final Value<String> occurredOn;
+  final Value<String?> parentTransactionId;
+  final Value<String?> sourceActionItemId;
+  final Value<String?> rawInput;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const TransactionsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.walletId = const Value.absent(),
+    this.toWalletId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.description = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.occurredOn = const Value.absent(),
+    this.parentTransactionId = const Value.absent(),
+    this.sourceActionItemId = const Value.absent(),
+    this.rawInput = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TransactionsCompanion.insert({
+    required String id,
+    required String type,
+    required int amount,
+    required String walletId,
+    this.toWalletId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.description = const Value.absent(),
+    required int occurredAt,
+    required String occurredOn,
+    this.parentTransactionId = const Value.absent(),
+    this.sourceActionItemId = const Value.absent(),
+    this.rawInput = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       amount = Value(amount),
+       walletId = Value(walletId),
+       occurredAt = Value(occurredAt),
+       occurredOn = Value(occurredOn),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TransactionsData> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<int>? amount,
+    Expression<String>? walletId,
+    Expression<String>? toWalletId,
+    Expression<String>? categoryId,
+    Expression<String>? description,
+    Expression<int>? occurredAt,
+    Expression<String>? occurredOn,
+    Expression<String>? parentTransactionId,
+    Expression<String>? sourceActionItemId,
+    Expression<String>? rawInput,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (amount != null) 'amount': amount,
+      if (walletId != null) 'wallet_id': walletId,
+      if (toWalletId != null) 'to_wallet_id': toWalletId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (description != null) 'description': description,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (occurredOn != null) 'occurred_on': occurredOn,
+      if (parentTransactionId != null)
+        'parent_transaction_id': parentTransactionId,
+      if (sourceActionItemId != null)
+        'source_action_item_id': sourceActionItemId,
+      if (rawInput != null) 'raw_input': rawInput,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TransactionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? type,
+    Value<int>? amount,
+    Value<String>? walletId,
+    Value<String?>? toWalletId,
+    Value<String?>? categoryId,
+    Value<String>? description,
+    Value<int>? occurredAt,
+    Value<String>? occurredOn,
+    Value<String?>? parentTransactionId,
+    Value<String?>? sourceActionItemId,
+    Value<String?>? rawInput,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return TransactionsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      amount: amount ?? this.amount,
+      walletId: walletId ?? this.walletId,
+      toWalletId: toWalletId ?? this.toWalletId,
+      categoryId: categoryId ?? this.categoryId,
+      description: description ?? this.description,
+      occurredAt: occurredAt ?? this.occurredAt,
+      occurredOn: occurredOn ?? this.occurredOn,
+      parentTransactionId: parentTransactionId ?? this.parentTransactionId,
+      sourceActionItemId: sourceActionItemId ?? this.sourceActionItemId,
+      rawInput: rawInput ?? this.rawInput,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (walletId.present) {
+      map['wallet_id'] = Variable<String>(walletId.value);
+    }
+    if (toWalletId.present) {
+      map['to_wallet_id'] = Variable<String>(toWalletId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (occurredOn.present) {
+      map['occurred_on'] = Variable<String>(occurredOn.value);
+    }
+    if (parentTransactionId.present) {
+      map['parent_transaction_id'] = Variable<String>(
+        parentTransactionId.value,
+      );
+    }
+    if (sourceActionItemId.present) {
+      map['source_action_item_id'] = Variable<String>(sourceActionItemId.value);
+    }
+    if (rawInput.present) {
+      map['raw_input'] = Variable<String>(rawInput.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('walletId: $walletId, ')
+          ..write('toWalletId: $toWalletId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('description: $description, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('occurredOn: $occurredOn, ')
+          ..write('parentTransactionId: $parentTransactionId, ')
+          ..write('sourceActionItemId: $sourceActionItemId, ')
+          ..write('rawInput: $rawInput, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Budgets extends Table with TableInfo<Budgets, BudgetsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -929,8 +3553,38 @@ class Budgets extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  BudgetsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BudgetsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      effectiveFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}effective_from'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -942,7 +3596,273 @@ class Budgets extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class RecurringRules extends Table with TableInfo {
+class BudgetsData extends DataClass implements Insertable<BudgetsData> {
+  final String id;
+  final String categoryId;
+  final int amount;
+  final String effectiveFrom;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const BudgetsData({
+    required this.id,
+    required this.categoryId,
+    required this.amount,
+    required this.effectiveFrom,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['category_id'] = Variable<String>(categoryId);
+    map['amount'] = Variable<int>(amount);
+    map['effective_from'] = Variable<String>(effectiveFrom);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  BudgetsCompanion toCompanion(bool nullToAbsent) {
+    return BudgetsCompanion(
+      id: Value(id),
+      categoryId: Value(categoryId),
+      amount: Value(amount),
+      effectiveFrom: Value(effectiveFrom),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory BudgetsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BudgetsData(
+      id: serializer.fromJson<String>(json['id']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      amount: serializer.fromJson<int>(json['amount']),
+      effectiveFrom: serializer.fromJson<String>(json['effectiveFrom']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'amount': serializer.toJson<int>(amount),
+      'effectiveFrom': serializer.toJson<String>(effectiveFrom),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  BudgetsData copyWith({
+    String? id,
+    String? categoryId,
+    int? amount,
+    String? effectiveFrom,
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => BudgetsData(
+    id: id ?? this.id,
+    categoryId: categoryId ?? this.categoryId,
+    amount: amount ?? this.amount,
+    effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  BudgetsData copyWithCompanion(BudgetsCompanion data) {
+    return BudgetsData(
+      id: data.id.present ? data.id.value : this.id,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      effectiveFrom: data.effectiveFrom.present
+          ? data.effectiveFrom.value
+          : this.effectiveFrom,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BudgetsData(')
+          ..write('id: $id, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amount: $amount, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    categoryId,
+    amount,
+    effectiveFrom,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BudgetsData &&
+          other.id == this.id &&
+          other.categoryId == this.categoryId &&
+          other.amount == this.amount &&
+          other.effectiveFrom == this.effectiveFrom &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class BudgetsCompanion extends UpdateCompanion<BudgetsData> {
+  final Value<String> id;
+  final Value<String> categoryId;
+  final Value<int> amount;
+  final Value<String> effectiveFrom;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const BudgetsCompanion({
+    this.id = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.effectiveFrom = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BudgetsCompanion.insert({
+    required String id,
+    required String categoryId,
+    required int amount,
+    required String effectiveFrom,
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       categoryId = Value(categoryId),
+       amount = Value(amount),
+       effectiveFrom = Value(effectiveFrom),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<BudgetsData> custom({
+    Expression<String>? id,
+    Expression<String>? categoryId,
+    Expression<int>? amount,
+    Expression<String>? effectiveFrom,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (categoryId != null) 'category_id': categoryId,
+      if (amount != null) 'amount': amount,
+      if (effectiveFrom != null) 'effective_from': effectiveFrom,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BudgetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? categoryId,
+    Value<int>? amount,
+    Value<String>? effectiveFrom,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return BudgetsCompanion(
+      id: id ?? this.id,
+      categoryId: categoryId ?? this.categoryId,
+      amount: amount ?? this.amount,
+      effectiveFrom: effectiveFrom ?? this.effectiveFrom,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (effectiveFrom.present) {
+      map['effective_from'] = Variable<String>(effectiveFrom.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BudgetsCompanion(')
+          ..write('id: $id, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('amount: $amount, ')
+          ..write('effectiveFrom: $effectiveFrom, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class RecurringRules extends Table
+    with TableInfo<RecurringRules, RecurringRulesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1153,8 +4073,94 @@ class RecurringRules extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  RecurringRulesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecurringRulesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      walletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wallet_id'],
+      )!,
+      toWalletId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_wallet_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      freq: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}freq'],
+      )!,
+      intervalN: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_n'],
+      )!,
+      byWeekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}by_weekday'],
+      ),
+      byMonthDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}by_month_day'],
+      ),
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_date'],
+      ),
+      nextDueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_due_date'],
+      )!,
+      autoPost: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}auto_post'],
+      )!,
+      isPaused: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_paused'],
+      )!,
+      notifId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notif_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -1170,7 +4176,630 @@ class RecurringRules extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class RecurringOccurrences extends Table with TableInfo {
+class RecurringRulesData extends DataClass
+    implements Insertable<RecurringRulesData> {
+  final String id;
+  final String name;
+  final String type;
+  final int amount;
+  final String walletId;
+  final String? toWalletId;
+  final String? categoryId;
+  final String description;
+  final String freq;
+  final int intervalN;
+  final int? byWeekday;
+  final int? byMonthDay;
+  final String startDate;
+  final String? endDate;
+  final String nextDueDate;
+  final int autoPost;
+  final int isPaused;
+  final int? notifId;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const RecurringRulesData({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.amount,
+    required this.walletId,
+    this.toWalletId,
+    this.categoryId,
+    required this.description,
+    required this.freq,
+    required this.intervalN,
+    this.byWeekday,
+    this.byMonthDay,
+    required this.startDate,
+    this.endDate,
+    required this.nextDueDate,
+    required this.autoPost,
+    required this.isPaused,
+    this.notifId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['type'] = Variable<String>(type);
+    map['amount'] = Variable<int>(amount);
+    map['wallet_id'] = Variable<String>(walletId);
+    if (!nullToAbsent || toWalletId != null) {
+      map['to_wallet_id'] = Variable<String>(toWalletId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['description'] = Variable<String>(description);
+    map['freq'] = Variable<String>(freq);
+    map['interval_n'] = Variable<int>(intervalN);
+    if (!nullToAbsent || byWeekday != null) {
+      map['by_weekday'] = Variable<int>(byWeekday);
+    }
+    if (!nullToAbsent || byMonthDay != null) {
+      map['by_month_day'] = Variable<int>(byMonthDay);
+    }
+    map['start_date'] = Variable<String>(startDate);
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<String>(endDate);
+    }
+    map['next_due_date'] = Variable<String>(nextDueDate);
+    map['auto_post'] = Variable<int>(autoPost);
+    map['is_paused'] = Variable<int>(isPaused);
+    if (!nullToAbsent || notifId != null) {
+      map['notif_id'] = Variable<int>(notifId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  RecurringRulesCompanion toCompanion(bool nullToAbsent) {
+    return RecurringRulesCompanion(
+      id: Value(id),
+      name: Value(name),
+      type: Value(type),
+      amount: Value(amount),
+      walletId: Value(walletId),
+      toWalletId: toWalletId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toWalletId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      description: Value(description),
+      freq: Value(freq),
+      intervalN: Value(intervalN),
+      byWeekday: byWeekday == null && nullToAbsent
+          ? const Value.absent()
+          : Value(byWeekday),
+      byMonthDay: byMonthDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(byMonthDay),
+      startDate: Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      nextDueDate: Value(nextDueDate),
+      autoPost: Value(autoPost),
+      isPaused: Value(isPaused),
+      notifId: notifId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notifId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory RecurringRulesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecurringRulesData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      type: serializer.fromJson<String>(json['type']),
+      amount: serializer.fromJson<int>(json['amount']),
+      walletId: serializer.fromJson<String>(json['walletId']),
+      toWalletId: serializer.fromJson<String?>(json['toWalletId']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      description: serializer.fromJson<String>(json['description']),
+      freq: serializer.fromJson<String>(json['freq']),
+      intervalN: serializer.fromJson<int>(json['intervalN']),
+      byWeekday: serializer.fromJson<int?>(json['byWeekday']),
+      byMonthDay: serializer.fromJson<int?>(json['byMonthDay']),
+      startDate: serializer.fromJson<String>(json['startDate']),
+      endDate: serializer.fromJson<String?>(json['endDate']),
+      nextDueDate: serializer.fromJson<String>(json['nextDueDate']),
+      autoPost: serializer.fromJson<int>(json['autoPost']),
+      isPaused: serializer.fromJson<int>(json['isPaused']),
+      notifId: serializer.fromJson<int?>(json['notifId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<String>(type),
+      'amount': serializer.toJson<int>(amount),
+      'walletId': serializer.toJson<String>(walletId),
+      'toWalletId': serializer.toJson<String?>(toWalletId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'description': serializer.toJson<String>(description),
+      'freq': serializer.toJson<String>(freq),
+      'intervalN': serializer.toJson<int>(intervalN),
+      'byWeekday': serializer.toJson<int?>(byWeekday),
+      'byMonthDay': serializer.toJson<int?>(byMonthDay),
+      'startDate': serializer.toJson<String>(startDate),
+      'endDate': serializer.toJson<String?>(endDate),
+      'nextDueDate': serializer.toJson<String>(nextDueDate),
+      'autoPost': serializer.toJson<int>(autoPost),
+      'isPaused': serializer.toJson<int>(isPaused),
+      'notifId': serializer.toJson<int?>(notifId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  RecurringRulesData copyWith({
+    String? id,
+    String? name,
+    String? type,
+    int? amount,
+    String? walletId,
+    Value<String?> toWalletId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? description,
+    String? freq,
+    int? intervalN,
+    Value<int?> byWeekday = const Value.absent(),
+    Value<int?> byMonthDay = const Value.absent(),
+    String? startDate,
+    Value<String?> endDate = const Value.absent(),
+    String? nextDueDate,
+    int? autoPost,
+    int? isPaused,
+    Value<int?> notifId = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => RecurringRulesData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    amount: amount ?? this.amount,
+    walletId: walletId ?? this.walletId,
+    toWalletId: toWalletId.present ? toWalletId.value : this.toWalletId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    description: description ?? this.description,
+    freq: freq ?? this.freq,
+    intervalN: intervalN ?? this.intervalN,
+    byWeekday: byWeekday.present ? byWeekday.value : this.byWeekday,
+    byMonthDay: byMonthDay.present ? byMonthDay.value : this.byMonthDay,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate.present ? endDate.value : this.endDate,
+    nextDueDate: nextDueDate ?? this.nextDueDate,
+    autoPost: autoPost ?? this.autoPost,
+    isPaused: isPaused ?? this.isPaused,
+    notifId: notifId.present ? notifId.value : this.notifId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  RecurringRulesData copyWithCompanion(RecurringRulesCompanion data) {
+    return RecurringRulesData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      walletId: data.walletId.present ? data.walletId.value : this.walletId,
+      toWalletId: data.toWalletId.present
+          ? data.toWalletId.value
+          : this.toWalletId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      freq: data.freq.present ? data.freq.value : this.freq,
+      intervalN: data.intervalN.present ? data.intervalN.value : this.intervalN,
+      byWeekday: data.byWeekday.present ? data.byWeekday.value : this.byWeekday,
+      byMonthDay: data.byMonthDay.present
+          ? data.byMonthDay.value
+          : this.byMonthDay,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      nextDueDate: data.nextDueDate.present
+          ? data.nextDueDate.value
+          : this.nextDueDate,
+      autoPost: data.autoPost.present ? data.autoPost.value : this.autoPost,
+      isPaused: data.isPaused.present ? data.isPaused.value : this.isPaused,
+      notifId: data.notifId.present ? data.notifId.value : this.notifId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecurringRulesData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('walletId: $walletId, ')
+          ..write('toWalletId: $toWalletId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('description: $description, ')
+          ..write('freq: $freq, ')
+          ..write('intervalN: $intervalN, ')
+          ..write('byWeekday: $byWeekday, ')
+          ..write('byMonthDay: $byMonthDay, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('nextDueDate: $nextDueDate, ')
+          ..write('autoPost: $autoPost, ')
+          ..write('isPaused: $isPaused, ')
+          ..write('notifId: $notifId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    name,
+    type,
+    amount,
+    walletId,
+    toWalletId,
+    categoryId,
+    description,
+    freq,
+    intervalN,
+    byWeekday,
+    byMonthDay,
+    startDate,
+    endDate,
+    nextDueDate,
+    autoPost,
+    isPaused,
+    notifId,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecurringRulesData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.amount == this.amount &&
+          other.walletId == this.walletId &&
+          other.toWalletId == this.toWalletId &&
+          other.categoryId == this.categoryId &&
+          other.description == this.description &&
+          other.freq == this.freq &&
+          other.intervalN == this.intervalN &&
+          other.byWeekday == this.byWeekday &&
+          other.byMonthDay == this.byMonthDay &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.nextDueDate == this.nextDueDate &&
+          other.autoPost == this.autoPost &&
+          other.isPaused == this.isPaused &&
+          other.notifId == this.notifId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class RecurringRulesCompanion extends UpdateCompanion<RecurringRulesData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> type;
+  final Value<int> amount;
+  final Value<String> walletId;
+  final Value<String?> toWalletId;
+  final Value<String?> categoryId;
+  final Value<String> description;
+  final Value<String> freq;
+  final Value<int> intervalN;
+  final Value<int?> byWeekday;
+  final Value<int?> byMonthDay;
+  final Value<String> startDate;
+  final Value<String?> endDate;
+  final Value<String> nextDueDate;
+  final Value<int> autoPost;
+  final Value<int> isPaused;
+  final Value<int?> notifId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const RecurringRulesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.walletId = const Value.absent(),
+    this.toWalletId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.description = const Value.absent(),
+    this.freq = const Value.absent(),
+    this.intervalN = const Value.absent(),
+    this.byWeekday = const Value.absent(),
+    this.byMonthDay = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.nextDueDate = const Value.absent(),
+    this.autoPost = const Value.absent(),
+    this.isPaused = const Value.absent(),
+    this.notifId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecurringRulesCompanion.insert({
+    required String id,
+    required String name,
+    required String type,
+    required int amount,
+    required String walletId,
+    this.toWalletId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.description = const Value.absent(),
+    required String freq,
+    this.intervalN = const Value.absent(),
+    this.byWeekday = const Value.absent(),
+    this.byMonthDay = const Value.absent(),
+    required String startDate,
+    this.endDate = const Value.absent(),
+    required String nextDueDate,
+    this.autoPost = const Value.absent(),
+    this.isPaused = const Value.absent(),
+    this.notifId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       type = Value(type),
+       amount = Value(amount),
+       walletId = Value(walletId),
+       freq = Value(freq),
+       startDate = Value(startDate),
+       nextDueDate = Value(nextDueDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<RecurringRulesData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? type,
+    Expression<int>? amount,
+    Expression<String>? walletId,
+    Expression<String>? toWalletId,
+    Expression<String>? categoryId,
+    Expression<String>? description,
+    Expression<String>? freq,
+    Expression<int>? intervalN,
+    Expression<int>? byWeekday,
+    Expression<int>? byMonthDay,
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<String>? nextDueDate,
+    Expression<int>? autoPost,
+    Expression<int>? isPaused,
+    Expression<int>? notifId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (amount != null) 'amount': amount,
+      if (walletId != null) 'wallet_id': walletId,
+      if (toWalletId != null) 'to_wallet_id': toWalletId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (description != null) 'description': description,
+      if (freq != null) 'freq': freq,
+      if (intervalN != null) 'interval_n': intervalN,
+      if (byWeekday != null) 'by_weekday': byWeekday,
+      if (byMonthDay != null) 'by_month_day': byMonthDay,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (nextDueDate != null) 'next_due_date': nextDueDate,
+      if (autoPost != null) 'auto_post': autoPost,
+      if (isPaused != null) 'is_paused': isPaused,
+      if (notifId != null) 'notif_id': notifId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecurringRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? type,
+    Value<int>? amount,
+    Value<String>? walletId,
+    Value<String?>? toWalletId,
+    Value<String?>? categoryId,
+    Value<String>? description,
+    Value<String>? freq,
+    Value<int>? intervalN,
+    Value<int?>? byWeekday,
+    Value<int?>? byMonthDay,
+    Value<String>? startDate,
+    Value<String?>? endDate,
+    Value<String>? nextDueDate,
+    Value<int>? autoPost,
+    Value<int>? isPaused,
+    Value<int?>? notifId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return RecurringRulesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      amount: amount ?? this.amount,
+      walletId: walletId ?? this.walletId,
+      toWalletId: toWalletId ?? this.toWalletId,
+      categoryId: categoryId ?? this.categoryId,
+      description: description ?? this.description,
+      freq: freq ?? this.freq,
+      intervalN: intervalN ?? this.intervalN,
+      byWeekday: byWeekday ?? this.byWeekday,
+      byMonthDay: byMonthDay ?? this.byMonthDay,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      nextDueDate: nextDueDate ?? this.nextDueDate,
+      autoPost: autoPost ?? this.autoPost,
+      isPaused: isPaused ?? this.isPaused,
+      notifId: notifId ?? this.notifId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (walletId.present) {
+      map['wallet_id'] = Variable<String>(walletId.value);
+    }
+    if (toWalletId.present) {
+      map['to_wallet_id'] = Variable<String>(toWalletId.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (freq.present) {
+      map['freq'] = Variable<String>(freq.value);
+    }
+    if (intervalN.present) {
+      map['interval_n'] = Variable<int>(intervalN.value);
+    }
+    if (byWeekday.present) {
+      map['by_weekday'] = Variable<int>(byWeekday.value);
+    }
+    if (byMonthDay.present) {
+      map['by_month_day'] = Variable<int>(byMonthDay.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (nextDueDate.present) {
+      map['next_due_date'] = Variable<String>(nextDueDate.value);
+    }
+    if (autoPost.present) {
+      map['auto_post'] = Variable<int>(autoPost.value);
+    }
+    if (isPaused.present) {
+      map['is_paused'] = Variable<int>(isPaused.value);
+    }
+    if (notifId.present) {
+      map['notif_id'] = Variable<int>(notifId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecurringRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('amount: $amount, ')
+          ..write('walletId: $walletId, ')
+          ..write('toWalletId: $toWalletId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('description: $description, ')
+          ..write('freq: $freq, ')
+          ..write('intervalN: $intervalN, ')
+          ..write('byWeekday: $byWeekday, ')
+          ..write('byMonthDay: $byMonthDay, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('nextDueDate: $nextDueDate, ')
+          ..write('autoPost: $autoPost, ')
+          ..write('isPaused: $isPaused, ')
+          ..write('notifId: $notifId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class RecurringOccurrences extends Table
+    with TableInfo<RecurringOccurrences, RecurringOccurrencesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1260,8 +4889,45 @@ class RecurringOccurrences extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  RecurringOccurrencesData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecurringOccurrencesData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ruleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_id'],
+      )!,
+      occurrenceDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}occurrence_date'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transaction_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -1277,7 +4943,304 @@ class RecurringOccurrences extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Tags extends Table with TableInfo {
+class RecurringOccurrencesData extends DataClass
+    implements Insertable<RecurringOccurrencesData> {
+  final String id;
+  final String ruleId;
+  final String occurrenceDate;
+  final String status;
+  final String? transactionId;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const RecurringOccurrencesData({
+    required this.id,
+    required this.ruleId,
+    required this.occurrenceDate,
+    required this.status,
+    this.transactionId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['rule_id'] = Variable<String>(ruleId);
+    map['occurrence_date'] = Variable<String>(occurrenceDate);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  RecurringOccurrencesCompanion toCompanion(bool nullToAbsent) {
+    return RecurringOccurrencesCompanion(
+      id: Value(id),
+      ruleId: Value(ruleId),
+      occurrenceDate: Value(occurrenceDate),
+      status: Value(status),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory RecurringOccurrencesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecurringOccurrencesData(
+      id: serializer.fromJson<String>(json['id']),
+      ruleId: serializer.fromJson<String>(json['ruleId']),
+      occurrenceDate: serializer.fromJson<String>(json['occurrenceDate']),
+      status: serializer.fromJson<String>(json['status']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ruleId': serializer.toJson<String>(ruleId),
+      'occurrenceDate': serializer.toJson<String>(occurrenceDate),
+      'status': serializer.toJson<String>(status),
+      'transactionId': serializer.toJson<String?>(transactionId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  RecurringOccurrencesData copyWith({
+    String? id,
+    String? ruleId,
+    String? occurrenceDate,
+    String? status,
+    Value<String?> transactionId = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => RecurringOccurrencesData(
+    id: id ?? this.id,
+    ruleId: ruleId ?? this.ruleId,
+    occurrenceDate: occurrenceDate ?? this.occurrenceDate,
+    status: status ?? this.status,
+    transactionId: transactionId.present
+        ? transactionId.value
+        : this.transactionId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  RecurringOccurrencesData copyWithCompanion(
+    RecurringOccurrencesCompanion data,
+  ) {
+    return RecurringOccurrencesData(
+      id: data.id.present ? data.id.value : this.id,
+      ruleId: data.ruleId.present ? data.ruleId.value : this.ruleId,
+      occurrenceDate: data.occurrenceDate.present
+          ? data.occurrenceDate.value
+          : this.occurrenceDate,
+      status: data.status.present ? data.status.value : this.status,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecurringOccurrencesData(')
+          ..write('id: $id, ')
+          ..write('ruleId: $ruleId, ')
+          ..write('occurrenceDate: $occurrenceDate, ')
+          ..write('status: $status, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ruleId,
+    occurrenceDate,
+    status,
+    transactionId,
+    createdAt,
+    updatedAt,
+    isDeleted,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecurringOccurrencesData &&
+          other.id == this.id &&
+          other.ruleId == this.ruleId &&
+          other.occurrenceDate == this.occurrenceDate &&
+          other.status == this.status &&
+          other.transactionId == this.transactionId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class RecurringOccurrencesCompanion
+    extends UpdateCompanion<RecurringOccurrencesData> {
+  final Value<String> id;
+  final Value<String> ruleId;
+  final Value<String> occurrenceDate;
+  final Value<String> status;
+  final Value<String?> transactionId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const RecurringOccurrencesCompanion({
+    this.id = const Value.absent(),
+    this.ruleId = const Value.absent(),
+    this.occurrenceDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecurringOccurrencesCompanion.insert({
+    required String id,
+    required String ruleId,
+    required String occurrenceDate,
+    this.status = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ruleId = Value(ruleId),
+       occurrenceDate = Value(occurrenceDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<RecurringOccurrencesData> custom({
+    Expression<String>? id,
+    Expression<String>? ruleId,
+    Expression<String>? occurrenceDate,
+    Expression<String>? status,
+    Expression<String>? transactionId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ruleId != null) 'rule_id': ruleId,
+      if (occurrenceDate != null) 'occurrence_date': occurrenceDate,
+      if (status != null) 'status': status,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecurringOccurrencesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ruleId,
+    Value<String>? occurrenceDate,
+    Value<String>? status,
+    Value<String?>? transactionId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return RecurringOccurrencesCompanion(
+      id: id ?? this.id,
+      ruleId: ruleId ?? this.ruleId,
+      occurrenceDate: occurrenceDate ?? this.occurrenceDate,
+      status: status ?? this.status,
+      transactionId: transactionId ?? this.transactionId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ruleId.present) {
+      map['rule_id'] = Variable<String>(ruleId.value);
+    }
+    if (occurrenceDate.present) {
+      map['occurrence_date'] = Variable<String>(occurrenceDate.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecurringOccurrencesCompanion(')
+          ..write('id: $id, ')
+          ..write('ruleId: $ruleId, ')
+          ..write('occurrenceDate: $occurrenceDate, ')
+          ..write('status: $status, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Tags extends Table with TableInfo<Tags, TagsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1357,8 +5320,38 @@ class Tags extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TagsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TagsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -1370,7 +5363,264 @@ class Tags extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Taggings extends Table with TableInfo {
+class TagsData extends DataClass implements Insertable<TagsData> {
+  final String id;
+  final String name;
+  final String slug;
+  final int? color;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const TagsData({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.color,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['slug'] = Variable<String>(slug);
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<int>(color);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  TagsCompanion toCompanion(bool nullToAbsent) {
+    return TagsCompanion(
+      id: Value(id),
+      name: Value(name),
+      slug: Value(slug),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory TagsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TagsData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      slug: serializer.fromJson<String>(json['slug']),
+      color: serializer.fromJson<int?>(json['color']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'slug': serializer.toJson<String>(slug),
+      'color': serializer.toJson<int?>(color),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  TagsData copyWith({
+    String? id,
+    String? name,
+    String? slug,
+    Value<int?> color = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => TagsData(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    slug: slug ?? this.slug,
+    color: color.present ? color.value : this.color,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  TagsData copyWithCompanion(TagsCompanion data) {
+    return TagsData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      slug: data.slug.present ? data.slug.value : this.slug,
+      color: data.color.present ? data.color.value : this.color,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('color: $color, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, slug, color, createdAt, updatedAt, isDeleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TagsData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.slug == this.slug &&
+          other.color == this.color &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class TagsCompanion extends UpdateCompanion<TagsData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> slug;
+  final Value<int?> color;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  final Value<int> rowid;
+  const TagsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.slug = const Value.absent(),
+    this.color = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagsCompanion.insert({
+    required String id,
+    required String name,
+    required String slug,
+    this.color = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       slug = Value(slug),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TagsData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? slug,
+    Expression<int>? color,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (slug != null) 'slug': slug,
+      if (color != null) 'color': color,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? slug,
+    Value<int?>? color,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+    Value<int>? rowid,
+  }) {
+    return TagsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      slug: slug ?? this.slug,
+      color: color ?? this.color,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('slug: $slug, ')
+          ..write('color: $color, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Taggings extends Table with TableInfo<Taggings, TaggingsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1441,8 +5691,34 @@ class Taggings extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {tagId, entityType, entityId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TaggingsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaggingsData(
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+    );
   }
 
   @override
@@ -1460,7 +5736,229 @@ class Taggings extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class AppSettings extends Table with TableInfo {
+class TaggingsData extends DataClass implements Insertable<TaggingsData> {
+  final String tagId;
+  final String entityType;
+  final String entityId;
+  final int createdAt;
+  final int updatedAt;
+  final int isDeleted;
+  const TaggingsData({
+    required this.tagId,
+    required this.entityType,
+    required this.entityId,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['tag_id'] = Variable<String>(tagId);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['is_deleted'] = Variable<int>(isDeleted);
+    return map;
+  }
+
+  TaggingsCompanion toCompanion(bool nullToAbsent) {
+    return TaggingsCompanion(
+      tagId: Value(tagId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+    );
+  }
+
+  factory TaggingsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaggingsData(
+      tagId: serializer.fromJson<String>(json['tagId']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      isDeleted: serializer.fromJson<int>(json['isDeleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tagId': serializer.toJson<String>(tagId),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'isDeleted': serializer.toJson<int>(isDeleted),
+    };
+  }
+
+  TaggingsData copyWith({
+    String? tagId,
+    String? entityType,
+    String? entityId,
+    int? createdAt,
+    int? updatedAt,
+    int? isDeleted,
+  }) => TaggingsData(
+    tagId: tagId ?? this.tagId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+  );
+  TaggingsData copyWithCompanion(TaggingsCompanion data) {
+    return TaggingsData(
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaggingsData(')
+          ..write('tagId: $tagId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(tagId, entityType, entityId, createdAt, updatedAt, isDeleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaggingsData &&
+          other.tagId == this.tagId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted);
+}
+
+class TaggingsCompanion extends UpdateCompanion<TaggingsData> {
+  final Value<String> tagId;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> isDeleted;
+  const TaggingsCompanion({
+    this.tagId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+  });
+  TaggingsCompanion.insert({
+    required String tagId,
+    required String entityType,
+    required String entityId,
+    required int createdAt,
+    required int updatedAt,
+    this.isDeleted = const Value.absent(),
+  }) : tagId = Value(tagId),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TaggingsData> custom({
+    Expression<String>? tagId,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? isDeleted,
+  }) {
+    return RawValuesInsertable({
+      if (tagId != null) 'tag_id': tagId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+    });
+  }
+
+  TaggingsCompanion copyWith({
+    Value<String>? tagId,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? isDeleted,
+  }) {
+    return TaggingsCompanion(
+      tagId: tagId ?? this.tagId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<int>(isDeleted.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaggingsCompanion(')
+          ..write('tagId: $tagId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class AppSettings extends Table with TableInfo<AppSettings, AppSettingsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1499,8 +5997,22 @@ class AppSettings extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {key};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  AppSettingsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppSettingsData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
   }
 
   @override
@@ -1512,7 +6024,169 @@ class AppSettings extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class SearchIndex extends Table with TableInfo, VirtualTableInfo {
+class AppSettingsData extends DataClass implements Insertable<AppSettingsData> {
+  final String key;
+  final String value;
+  final int updatedAt;
+  const AppSettingsData({
+    required this.key,
+    required this.value,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  AppSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppSettingsCompanion(
+      key: Value(key),
+      value: Value(value),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory AppSettingsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppSettingsData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  AppSettingsData copyWith({String? key, String? value, int? updatedAt}) =>
+      AppSettingsData(
+        key: key ?? this.key,
+        value: value ?? this.value,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  AppSettingsData copyWithCompanion(AppSettingsCompanion data) {
+    return AppSettingsData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsData(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSettingsData &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AppSettingsCompanion extends UpdateCompanion<AppSettingsData> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const AppSettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppSettingsCompanion.insert({
+    required String key,
+    required String value,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value),
+       updatedAt = Value(updatedAt);
+  static Insertable<AppSettingsData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppSettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AppSettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SearchIndex extends Table
+    with
+        TableInfo<SearchIndex, SearchIndexData>,
+        VirtualTableInfo<SearchIndex, SearchIndexData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1559,8 +6233,26 @@ class SearchIndex extends Table with TableInfo, VirtualTableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => const {};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SearchIndexData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SearchIndexData(
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      ),
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
+    );
   }
 
   @override
@@ -1573,6 +6265,204 @@ class SearchIndex extends Table with TableInfo, VirtualTableInfo {
   @override
   String get moduleAndArgs =>
       'fts5(entity_type UNINDEXED, entity_id   UNINDEXED, title, body, tokenize = \'unicode61 remove_diacritics 2\', prefix   = \'2 3\')';
+}
+
+class SearchIndexData extends DataClass implements Insertable<SearchIndexData> {
+  final String? entityType;
+  final String? entityId;
+  final String? title;
+  final String? body;
+  const SearchIndexData({
+    this.entityType,
+    this.entityId,
+    this.title,
+    this.body,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || entityType != null) {
+      map['entity_type'] = Variable<String>(entityType);
+    }
+    if (!nullToAbsent || entityId != null) {
+      map['entity_id'] = Variable<String>(entityId);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
+    }
+    return map;
+  }
+
+  SearchIndexCompanion toCompanion(bool nullToAbsent) {
+    return SearchIndexCompanion(
+      entityType: entityType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityType),
+      entityId: entityId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entityId),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
+    );
+  }
+
+  factory SearchIndexData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SearchIndexData(
+      entityType: serializer.fromJson<String?>(json['entityType']),
+      entityId: serializer.fromJson<String?>(json['entityId']),
+      title: serializer.fromJson<String?>(json['title']),
+      body: serializer.fromJson<String?>(json['body']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityType': serializer.toJson<String?>(entityType),
+      'entityId': serializer.toJson<String?>(entityId),
+      'title': serializer.toJson<String?>(title),
+      'body': serializer.toJson<String?>(body),
+    };
+  }
+
+  SearchIndexData copyWith({
+    Value<String?> entityType = const Value.absent(),
+    Value<String?> entityId = const Value.absent(),
+    Value<String?> title = const Value.absent(),
+    Value<String?> body = const Value.absent(),
+  }) => SearchIndexData(
+    entityType: entityType.present ? entityType.value : this.entityType,
+    entityId: entityId.present ? entityId.value : this.entityId,
+    title: title.present ? title.value : this.title,
+    body: body.present ? body.value : this.body,
+  );
+  SearchIndexData copyWithCompanion(SearchIndexCompanion data) {
+    return SearchIndexData(
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SearchIndexData(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('body: $body')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entityType, entityId, title, body);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SearchIndexData &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.title == this.title &&
+          other.body == this.body);
+}
+
+class SearchIndexCompanion extends UpdateCompanion<SearchIndexData> {
+  final Value<String?> entityType;
+  final Value<String?> entityId;
+  final Value<String?> title;
+  final Value<String?> body;
+  final Value<int> rowid;
+  const SearchIndexCompanion({
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SearchIndexCompanion.insert({
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  static Insertable<SearchIndexData> custom({
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SearchIndexCompanion copyWith({
+    Value<String?>? entityType,
+    Value<String?>? entityId,
+    Value<String?>? title,
+    Value<String?>? body,
+    Value<int>? rowid,
+  }) {
+    return SearchIndexCompanion(
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SearchIndexCompanion(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {
