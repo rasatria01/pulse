@@ -4,7 +4,7 @@ abstract final class SettingsStrings {
   static const about = 'About';
 
   /// Keep equal to pubspec.yaml; test/tool/update_safety_test.dart checks.
-  static const version = 'Version 1.2';
+  static const version = 'Version 1.3.0';
   static const categories = 'Categories';
   static const categoriesHint = 'Groups for your spending and income.';
   static const themeSystem = 'System';

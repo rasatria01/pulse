@@ -17,7 +17,7 @@ void main() {
 
   test('About shows the version being built', () {
     final version = RegExp(
-      r'^version: (\d+\.\d+)\.\d+\+\d+\s*$',
+      r'^version: (\d+\.\d+\.\d+)\+\d+\s*$',
       multiLine: true,
     ).firstMatch(_read('pubspec.yaml'))![1];
     expect(SettingsStrings.version, 'Version $version');
