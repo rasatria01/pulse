@@ -87,9 +87,8 @@ abstract final class FinanceStrings {
   static const addTransaction = 'Add transaction';
   static const showAll = 'Show all';
   static const showLess = 'Show fewer';
-  static const nothingRecent = 'Nothing in the last 90 days';
-  static const transferNeedsWallets =
-      'Add a second wallet to transfer between them.';
+  static const nothingRecent = 'No recent transactions';
+  static const transferNeedsWallets = 'Add another wallet to make a transfer.';
 
   static const recurring = 'Recurring';
   static const addRecurring = 'Add recurring';

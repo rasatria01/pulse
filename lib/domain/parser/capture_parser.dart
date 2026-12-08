@@ -79,6 +79,33 @@ final _walletWord = RegExp(r'^@(.+)$');
 /// Words that make an amount something still to pay.
 const _billWords = {'pay', 'bayar', 'bill', 'tagihan', 'cicilan', 'due'};
 
+/// Money coming in or only moving: never guessed to be an expense.
+const _notSpendingWords = {
+  'gaji',
+  'gajian',
+  'salary',
+  'terima',
+  'diterima',
+  'dapat',
+  'dapet',
+  'refund',
+  'cashback',
+  'bonus',
+  'thr',
+  'jual',
+  'pinjam',
+  'tarik',
+  'topup',
+  'top',
+  'transfer',
+  'tf',
+  'setor',
+  'nabung',
+};
+
+/// "makan siang" names a meal, not a time to do it.
+const _mealParts = {'pagi', 'siang', 'sore', 'malam'};
+
 const _priorities = {
   '!low': Priority.low,
   '!l': Priority.low,
@@ -193,7 +220,7 @@ final class _Capture {
     }
     final wallet = _claimWallet();
     final tags = _claimTags();
-    final time = _claimTime();
+    var time = _claimTime();
     final date = _claimDate();
 
     // Money-looking amounts win over bare numbers ("2 tickets 500k").
@@ -216,17 +243,30 @@ final class _Capture {
 
     // "kopi 25rb @bca": money with a wallet or a spending category, and nothing
     // that says it is still to be done, was spent.
+    final meal =
+        time != null &&
+        time.first == time.last &&
+        _mealParts.contains(words[time.first].text.toLowerCase());
     final spent =
         kind == null &&
         !listed &&
         amount?.value != null &&
-        time == null &&
+        (time == null || meal) &&
         (date == null || today.daysUntil(date.date) <= 0) &&
-        (wallet != null || tags.any((t) => _isSpending(t.slug))) &&
+        (wallet != null ||
+            tags.any((t) => _isCategory(t.slug, CategoryKind.outcome))) &&
         !tags.any((t) => t.slug == 'bill' || t.slug == 'bills') &&
         !matches.any(
-          (m) => _billWords.contains(m) || _priorities.containsKey(m),
-        );
+          (m) =>
+              _billWords.contains(m) ||
+              _notSpendingWords.contains(m) ||
+              _priorities.containsKey(m),
+        ) &&
+        !tags.any((t) => _isCategory(t.slug, CategoryKind.income));
+    if (spent && meal) {
+      words[time.first].claimed = false;
+      time = null;
+    }
 
     final isTransaction =
         spent ||
@@ -281,10 +321,8 @@ final class _Capture {
           );
   }
 
-  bool _isSpending(String slug) => ctx.categories.any(
-    (c) =>
-        c.kind == CategoryKind.outcome &&
-        (c.slug == slug || c.aliases.contains(slug)),
+  bool _isCategory(String slug, CategoryKind kind) => ctx.categories.any(
+    (c) => c.kind == kind && (c.slug == slug || c.aliases.contains(slug)),
   );
 
   // Vehicles.

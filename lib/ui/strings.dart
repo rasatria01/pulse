@@ -35,7 +35,7 @@ abstract final class MelaStrings {
   static String addCategory(String name) => 'Add “$name”';
   static const categoryNameError = 'Use letters or digits in the name.';
   static String categoryTaken(String name) =>
-      '“$name” is already a category. Try another name.';
+      '“$name” is taken by another category. Try another name.';
   static String categoryHandleTaken(String slug) =>
       '#$slug is already used. Pick another handle.';
   static const newCategory = 'Add category';

@@ -34,6 +34,12 @@ final class DriftCategoryRepository implements CategoryRepository {
     return [for (final row in rows) row.toRef()];
   });
 
+  // "#makan-siang" typed in capture is the archived "Makan siang".
+  static bool _sameName(String a, String b) {
+    String key(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s-]+'), '-');
+    return key(a) == key(b);
+  }
+
   @override
   Future<Category> create(CategoryInput input) => guard(
     () => _db.transaction(() async {
@@ -49,13 +55,13 @@ final class DriftCategoryRepository implements CategoryRepository {
                     c.isDeleted.equals(0),
               ))
               .getSingleOrNull();
-      if (archived != null) {
+      // Only the same category comes back; another name on its handle would
+      // rename its history, so that falls through to the conflict.
+      if (archived != null && _sameName(archived.name, name)) {
         await _write(
           archived.id,
           CategoriesCompanion(
             name: Value(name),
-            color: Value(input.color),
-            icon: Value(input.icon),
             isArchived: const Value(0),
             updatedAt: Value(now),
           ),

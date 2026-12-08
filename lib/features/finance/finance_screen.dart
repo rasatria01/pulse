@@ -260,7 +260,10 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
           if ((_showAll || count <= _recent) && (count > 0 || hasOlder))
             button(
               FinanceStrings.showOlder,
-              () => setState(() => _days += _page),
+              () => setState(() {
+                _days += _page;
+                _showAll = true;
+              }),
             ),
           const SliverToBoxAdapter(
             child: PSectionHeader(FinanceStrings.budgets),

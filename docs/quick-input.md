@@ -11,6 +11,7 @@ does not matter. Enter saves.
 |---|---|
 | `-35k lunch @gopay #food` | Expense Rp 35.000, GoPay, Food, "lunch" |
 | `-25rb parkir kemarin` | Expense yesterday, from the default wallet |
+| `kopi 25rb @bca` | Expense Rp 25.000 from BCA (no sign needed) |
 | `+7.5jt salary @bca #income` | Income Rp 7.500.000 to BCA |
 | `500k @bca>@gopay topup` | Transfer BCA → GoPay |
 | `Standup 09:00` | Task tomorrow 09:00 (09:00 today has passed) |
@@ -26,6 +27,7 @@ does not matter. Enter saves.
 | `note: idea` or `/ idea` | Note (prefix at the start) |
 | `-35k lunch` | Expense (`-` stuck to an amount, first word) |
 | `+35k refund` | Income |
+| `kopi 25rb @bca`, `makan 35k #food` | Expense (money already spent, see below) |
 | `500k @bca>@gopay` | Transfer (two wallets and an amount, no sign) |
 | `buy milk` | Task |
 | `- buy milk`, `* buy milk` | Task "buy milk" |
@@ -33,7 +35,15 @@ does not matter. Enter saves.
 | `@bca>@gopay` | Task: a transfer needs an amount |
 | `-50k @bca>@gopay` | Expense, Save blocked until you pick one wallet |
 
-The Kind chip switches between transaction, task and note if the guess is wrong.
+An amount **with** a wallet or an expense category (any but `#bills`) is an
+expense without the `-`. It stays a task or bill if it has a time, a future date,
+a priority, `#bill`, `#bills`, a leading `- ` / `* `, or one of `pay`, `bayar`,
+`bill`, `tagihan`, `cicilan`, `due`. So does money coming in or only moving
+(`#income`, `gaji`, `terima`, `bonus`, `refund`, `tarik`, `top up`, `transfer`
+and the like). `siang` or `malam` alone is read as the meal, not a time.
+
+The Kind chip switches between transaction, task or bill, and note if the guess
+is wrong. **Add transaction** on Finance reads everything as money.
 
 ## Amounts
 

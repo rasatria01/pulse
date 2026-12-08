@@ -6,8 +6,8 @@ abstract interface class CategoryRepository {
     bool includeArchived = false,
   });
   Future<List<CategoryRef>> refs(); // parser snapshot, archived excluded
-  /// An archived category with the same kind and handle is restored with the
-  /// new name, colour and icon instead.
+  /// An archived category with the same kind, handle and name (any case) is
+  /// restored instead, keeping its colour and icon.
   Future<Category> create(CategoryInput input);
   Future<Category> update(String id, CategoryPatch patch);
   Future<void> archive(String id);

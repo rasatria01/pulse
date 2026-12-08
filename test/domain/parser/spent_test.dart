@@ -13,6 +13,8 @@ void main() {
       'kopi 25rb @bca',
       'makan 20k #food',
       'parkir 5rb @bca kemarin',
+      'makan siang 35rb @gopay',
+      'kopi pagi 15k #food',
     ]) {
       expect(_p(input), isA<TransactionDraft>(), reason: input);
     }
@@ -30,6 +32,11 @@ void main() {
       '- kopi 25rb @bca',
       'gaji 1jt #income', // income needs its +
       'kopi @bca',
+      'gaji 5jt @bca',
+      'bonus 1jt @bca #income',
+      'tarik tunai 500rb @bca',
+      'top up gopay 100rb @bca',
+      'internet 350k @bca nanti malam',
     ]) {
       expect(_p(input), isA<ActionItemDraft>(), reason: input);
     }

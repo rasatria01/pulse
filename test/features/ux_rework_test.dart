@@ -95,20 +95,29 @@ void main() {
   });
 
   test('money fields group digits and leave other text alone', () {
-    String typed(String text) => MoneyFormatter()
-        .formatEditUpdate(
-          TextEditingValue.empty,
-          TextEditingValue(
-            text: text,
-            selection: TextSelection.collapsed(offset: text.length),
-          ),
-        )
-        .text;
+    String typed(String text, {String old = '', int? cursor}) =>
+        MoneyFormatter()
+            .formatEditUpdate(
+              TextEditingValue(text: old),
+              TextEditingValue(
+                text: text,
+                selection: TextSelection.collapsed(
+                  offset: cursor ?? text.length,
+                ),
+              ),
+            )
+            .text;
     expect(typed('1500000'), '1.500.000');
     expect(typed('-50000'), '-50.000');
-    expect(typed('1.5000'), '15.000');
+    expect(typed('1.5000', old: '1.500'), '15.000');
     expect(typed('25rb'), '25rb');
     expect(typed('-'), '-');
+    // A decimal is not silently made a hundred times bigger.
+    expect(typed('50000.00'), '50000.00');
+    expect(typed('1.', old: '1'), '1.');
+    expect(typed('1.5', old: '1.'), '1.5');
+    // Backspace just after a separator takes the digit before it.
+    expect(typed('1500', old: '1.500', cursor: 1), '500');
   });
 
   test('highlighting keeps the task link in the text', () {

@@ -87,7 +87,12 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     super.dispose();
   }
 
+  /// The draft belongs to quick capture; "Add transaction" starts empty and
+  /// leaves it alone.
+  bool get _keepsDraft => widget.kind == null;
+
   Future<void> _restore() async {
+    if (!_keepsDraft) return;
     final draft = await _settings.watch(SettingKeys.captureDraft).first;
     if (!mounted || draft == null || _text.text.isNotEmpty) return;
     _stored = draft;
@@ -103,7 +108,9 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     final text = _text.text;
     if (text != _stored) {
       _stored = text;
-      _settings.put(SettingKeys.captureDraft, text).ignore();
+      if (_keepsDraft) {
+        _settings.put(SettingKeys.captureDraft, text).ignore();
+      }
       _error = null;
       if (text.isEmpty) _clearOverrides();
     }
@@ -186,7 +193,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
       final outcome = await service.commit(draft);
       // Even if the sheet is gone, the saved text must not come back.
       if (!mounted) {
-        await _settings.put(SettingKeys.captureDraft, '');
+        if (_keepsDraft) await _settings.put(SettingKeys.captureDraft, '');
         return;
       }
       // Text typed while saving is the next entry.
