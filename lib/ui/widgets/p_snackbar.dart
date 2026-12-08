@@ -12,13 +12,15 @@ class PSnackbar extends StatelessWidget {
   const PSnackbar({
     super.key,
     required this.message,
-    required this.onAction,
+    this.onAction,
     this.actionLabel = MelaStrings.undo,
     this.seconds,
   });
 
   final String message;
-  final VoidCallback onAction;
+
+  /// Null for a notice with nothing to undo.
+  final VoidCallback? onAction;
   final String actionLabel;
 
   /// Optional countdown.
@@ -61,12 +63,13 @@ class PSnackbar extends StatelessWidget {
                 fontFeatures: MelaText.amount.fontFeatures,
               ),
             ),
-          PButton.ghost(
-            label: actionLabel,
-            icon: LucideIcons.undo2,
-            size: PButtonSize.sm,
-            onPressed: onAction,
-          ),
+          if (onAction != null)
+            PButton.ghost(
+              label: actionLabel,
+              icon: LucideIcons.undo2,
+              size: PButtonSize.sm,
+              onPressed: onAction,
+            ),
         ],
       ),
     );
@@ -78,7 +81,7 @@ class PSnackbar extends StatelessWidget {
 void showPSnackbar(
   BuildContext context, {
   required String message,
-  required VoidCallback onUndo,
+  VoidCallback? onUndo,
   String actionLabel = MelaStrings.undo,
 }) {
   final toaster = ShadToaster.of(context);
@@ -105,13 +108,15 @@ void showPSnackbar(
       description: PSnackbar(
         message: message,
         actionLabel: actionLabel,
-        onAction: () {
-          // The card stays tappable while it fades out; undo only once.
-          if (used) return;
-          used = true;
-          toaster.hide();
-          onUndo();
-        },
+        onAction: onUndo == null
+            ? null
+            : () {
+                // The card stays tappable while it fades out; undo only once.
+                if (used) return;
+                used = true;
+                toaster.hide();
+                onUndo();
+              },
       ),
     ),
   );

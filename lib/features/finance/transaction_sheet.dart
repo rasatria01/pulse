@@ -32,7 +32,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   late final Transaction? _old = widget.transaction;
   late TxnType _type = _old?.type ?? TxnType.transfer;
   late final _amount = TextEditingController(
-    text: _old == null ? '' : '${_old.amount.value}',
+    text: _old == null ? '' : moneyText(_old.amount.value),
   );
   late final _description = TextEditingController(text: _old?.description);
   late String? _walletId =
@@ -201,9 +201,9 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     final day = _picked == null && old != null
         ? old.occurredOn
         : LocalDate.fromDateTime(when);
-    final error = _error;
 
     return PSheet(
+      error: _error,
       title: old == null
           ? FinanceStrings.newTransfer
           : FinanceStrings.editTransaction,
@@ -257,6 +257,8 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
             child: ShadInput(
               key: const ValueKey(FinanceStrings.amount),
               controller: _amount,
+              keyboardType: moneyKeyboard,
+              inputFormatters: [MoneyFormatter()],
             ),
           ),
           _walletChip(
@@ -300,7 +302,6 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
               if (picked != null && mounted) setState(() => _picked = picked);
             },
           ),
-          if (error != null) FormError(error),
         ],
       ),
     );

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shad/shad.dart';
 
 import '../../app/di.dart';
-import '../../core/failures.dart';
 import '../../domain/entities/category.dart';
 import '../../ui/strings.dart';
 import '../../ui/widgets/common.dart' show PTapTarget;
@@ -41,7 +40,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
   late String _icon = _old?.icon ?? 'tag';
   bool _confirmArchive = false;
   bool _busy = false;
-  String? _error;
+  String? _error, _nameError, _handleError;
 
   @override
   void dispose() {
@@ -50,20 +49,25 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() write, String slug) async {
+  Future<void> _run(Future<void> Function() write) async {
     if (_busy) return;
     setState(() {
       _busy = true;
-      _error = null;
+      _error = _nameError = _handleError = null;
     });
     try {
       await write();
       if (mounted) Navigator.of(context).pop();
-    } on AppFailure catch (e) {
+    } catch (e) {
+      // Any failure, so Save never stays disabled.
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = categoryError(e, slug);
+        _error = categoryError(
+          e,
+          _name.text.trim(),
+          handle: _slug.text.trim().toLowerCase(),
+        );
       });
     }
   }
@@ -72,12 +76,21 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
     final name = _name.text.trim();
     final typed = _slug.text.trim().toLowerCase();
     final slug = typed.isEmpty ? categorySlug(name) : typed;
-    if (name.isEmpty) {
-      setState(() => _error = FinanceStrings.nameError);
-      return;
-    }
-    if (!RegExp(r'^[a-z0-9_-]+$').hasMatch(slug)) {
-      setState(() => _error = FinanceStrings.handleError);
+    final nameError = name.isEmpty
+        ? FinanceStrings.nameError
+        : slug.isEmpty
+        ? MelaStrings.categoryNameError
+        : null;
+    final handleError =
+        nameError == null && !RegExp(r'^[a-z0-9_-]+$').hasMatch(slug)
+        ? FinanceStrings.handleError
+        : null;
+    if (nameError != null || handleError != null) {
+      setState(() {
+        _error = null;
+        _nameError = nameError;
+        _handleError = handleError;
+      });
       return;
     }
     final repository = ref.read(categoryRepositoryProvider);
@@ -88,7 +101,6 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
           old.id,
           CategoryPatch(name: name, slug: slug, color: _color, icon: _icon),
         ),
-        slug,
       );
       return;
     }
@@ -101,25 +113,34 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
       () => repository.create(
         fresh.copyWith(slug: slug, color: _color, icon: _icon),
       ),
-      slug,
     );
   }
 
-  Widget _input(String label, TextEditingController controller) =>
+  Widget _input(
+    String label,
+    TextEditingController controller,
+    String? error,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: MelaSpace.s1,
+    children: [
       LabelledField(
         label: label,
         child: ShadInput(key: ValueKey(label), controller: controller),
-      );
+      ),
+      if (error != null) FormError(error),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final old = _old;
     final colors = ShadTheme.of(context).colorScheme;
-    final error = _error;
     return PSheet(
       title: old == null
           ? FinanceStrings.addCategory
           : FinanceStrings.editCategory,
+      error: _error,
       footer: [
         if (old != null && !old.isSystem && !old.isArchived)
           _confirmArchive
@@ -127,13 +148,22 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
                   label: FinanceStrings.confirmArchive,
                   onPressed: () => _run(
                     () => ref.read(categoryRepositoryProvider).archive(old.id),
-                    old.slug,
                   ),
                 )
               : PButton.ghost(
                   label: FinanceStrings.archive,
                   onPressed: () => setState(() => _confirmArchive = true),
                 ),
+        if (old != null && old.isArchived)
+          PButton.outline(
+            label: FinanceStrings.restoreCategory,
+            onPressed: _busy
+                ? null
+                : () => _run(
+                    () =>
+                        ref.read(categoryRepositoryProvider).unarchive(old.id),
+                  ),
+          ),
         PButton.primary(
           label: MelaStrings.save,
           onPressed: _busy ? null : _save,
@@ -162,8 +192,8 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
                 ],
               ),
             ),
-          _input(FinanceStrings.name, _name),
-          _input(FinanceStrings.categoryHandle, _slug),
+          _input(FinanceStrings.name, _name, _nameError),
+          _input(FinanceStrings.categoryHandle, _slug, _handleError),
           LabelledField(
             label: FinanceStrings.colour,
             child: Wrap(
@@ -214,7 +244,6 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
           ),
           if (_confirmArchive)
             const Text(FinanceStrings.categoryArchiveWarning),
-          if (error != null) FormError(error),
         ],
       ),
     );

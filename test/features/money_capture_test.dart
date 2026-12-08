@@ -365,7 +365,17 @@ void main() {
       );
       expect(tester.takeException(), isNull);
 
-      // Add a wallet; a taken handle is refused.
+      // Add a wallet; a taken handle is refused. Its button is under them.
+      await tester.scrollUntilVisible(
+        _button('Add wallet'),
+        -100,
+        scrollable: find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await _tap(tester, _button('Add wallet'));
       expect(find.byType(WalletSheet), findsOneWidget);
       Future<void> fill(String field, String text) => tester.enterText(

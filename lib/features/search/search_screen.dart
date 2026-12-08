@@ -7,6 +7,8 @@ import '../../app/di.dart';
 import '../../core/routes.dart';
 import '../../domain/entities/search.dart';
 import '../../domain/entities/tag.dart';
+import '../../domain/entities/transaction.dart';
+import '../../ui/day_label.dart';
 import '../../ui/strings.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/widgets.dart';
@@ -162,19 +164,34 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-class _Hit extends StatelessWidget {
+final _transactionProvider = FutureProvider.autoDispose
+    .family<Transaction?, String>(
+      (ref, id) => ref.watch(transactionRepositoryProvider).find(id),
+    );
+
+class _Hit extends ConsumerWidget {
   const _Hit({super.key, required this.hit, required this.onTap});
 
   final SearchHit hit;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = ShadTheme.of(context).colorScheme;
+    final money = hit.type == EntityType.transaction
+        ? ref.watch(_transactionProvider(hit.entityId)).value
+        : null;
+    final type = money == null ? null : AmountType.of(money.type);
     final title = hit.title.isEmpty ? SearchStrings.untitled : hit.title;
-    final snippet = hit.snippet.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final snippet = money == null
+        ? hit.snippet.replaceAll(RegExp(r'\s+'), ' ').trim()
+        : dayLabel(money.occurredOn, ref.watch(todayProvider));
     return PTapTarget(
-      label: [title, if (snippet.isNotEmpty) snippet].join(', '),
+      label: [
+        title,
+        if (snippet.isNotEmpty) snippet,
+        if (money != null) amountLabel(money.amount, type!),
+      ].join(', '),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -207,6 +224,8 @@ class _Hit extends StatelessWidget {
                 ],
               ),
             ),
+            if (money != null)
+              TrailingAmount(child: AmountText(money.amount, type: type!)),
           ],
         ),
       ),

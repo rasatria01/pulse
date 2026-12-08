@@ -56,14 +56,14 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
   late final _slug = TextEditingController(text: _old?.slug);
   late final _aliases = TextEditingController(text: _old?.aliases.join(' '));
   late final _balance = TextEditingController(
-    text: _old == null ? '' : '${_old.initialBalance.value}',
+    text: _old == null ? '' : moneyText(_old.initialBalance.value),
   );
   late WalletKind _kind = _old?.kind ?? WalletKind.cash;
   late int _color = _old?.color ?? MelaIdentity.slate.toARGB32();
   late bool _include = _old?.includeInTotal ?? true;
   bool _confirmArchive = false;
   bool _busy = false;
-  String? _error;
+  String? _error, _nameError;
 
   @override
   void dispose() {
@@ -84,7 +84,7 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
       if (mounted) Navigator.of(context).pop();
     } on ConflictFailure {
       _fail(FinanceStrings.handleTaken(slug));
-    } on AppFailure {
+    } catch (_) {
       _fail(FinanceStrings.saveFailed);
     }
   }
@@ -112,7 +112,8 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
         .where((a) => a.isNotEmpty)
         .toList();
     final balance = parseBalance(_balance.text);
-    if (name.isEmpty) return _fail(FinanceStrings.nameError);
+    setState(() => _nameError = name.isEmpty ? FinanceStrings.nameError : null);
+    if (name.isEmpty) return;
     if (![slug, ...aliases].every(_slugShape.hasMatch)) {
       return _fail(FinanceStrings.handleError);
     }
@@ -156,19 +157,27 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
     });
   }
 
-  Widget _input(String label, TextEditingController controller) =>
-      LabelledField(
-        label: label,
-        child: ShadInput(key: ValueKey(label), controller: controller),
-      );
+  Widget _input(
+    String label,
+    TextEditingController controller, {
+    bool money = false,
+  }) => LabelledField(
+    label: label,
+    child: ShadInput(
+      key: ValueKey(label),
+      controller: controller,
+      keyboardType: money ? moneyKeyboard : null,
+      inputFormatters: money ? [MoneyFormatter()] : null,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final old = _old;
     final canRetire = old != null && !old.isDefault && !old.isArchived;
     final repository = ref.read(walletRepositoryProvider);
-    final error = _error;
     return PSheet(
+      error: _error,
       title: old == null ? FinanceStrings.addWallet : FinanceStrings.editWallet,
       footer: [
         PButton.primary(
@@ -182,9 +191,10 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
         spacing: MelaSpace.s3,
         children: [
           _input(FinanceStrings.name, _name),
+          if (_nameError case final message?) FormError(message),
           _input(FinanceStrings.handle, _slug),
           _input(FinanceStrings.aliases, _aliases),
-          _input(FinanceStrings.startingBalance, _balance),
+          _input(FinanceStrings.startingBalance, _balance, money: true),
           LabelledField(
             label: FinanceStrings.type,
             child: Wrap(
@@ -246,7 +256,6 @@ class _WalletSheetState extends ConsumerState<WalletSheet> {
             ),
             if (_confirmArchive) const Text(FinanceStrings.archiveWarning),
           ],
-          if (error != null) FormError(error),
         ],
       ),
     );

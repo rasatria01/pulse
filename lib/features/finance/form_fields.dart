@@ -26,6 +26,27 @@ class LabelledField extends StatelessWidget {
   );
 }
 
+/// The button that adds a row to a section: outlined, so it reads as one.
+class AddButton extends StatelessWidget {
+  const AddButton({super.key, required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: MelaSpace.s2),
+    child: Center(
+      child: PButton.outline(
+        label: label,
+        icon: LucideIcons.plus,
+        size: PButtonSize.sm,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+}
+
 class FormError extends StatelessWidget {
   const FormError(this.message, {super.key});
 

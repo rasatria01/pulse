@@ -35,7 +35,7 @@ abstract final class FinanceStrings {
 
   static const nameError = 'Add a name.';
   static const handleError = 'Use letters, digits, _ or - in a handle.';
-  static const balanceError = 'Write the balance as 50000, 50k or -50000.';
+  static const balanceError = 'Write the balance as 50.000 or -50.000.';
   static const saveFailed = 'Couldn’t save. Try again.';
   static String handleTaken(String slug) =>
       '@$slug is already used. Pick another handle.';
@@ -67,7 +67,7 @@ abstract final class FinanceStrings {
   static const removeCap = 'Remove cap';
   static const capNote =
       'Applies from this budget month on. Earlier months keep their cap.';
-  static const capError = 'Enter a cap above 0, such as 1500000.';
+  static const capError = 'Enter a cap above 0, such as 1.500.000.';
   static const categoryError = 'Pick a category.';
 
   static const categories = 'Categories';
@@ -78,8 +78,18 @@ abstract final class FinanceStrings {
   static const spendingCategories = 'Spending';
   static const incomeCategories = 'Income';
   static const categoryArchiveWarning =
-      'An archived category keeps its history, takes no new transactions and '
-      'can’t be restored.';
+      'An archived category keeps its history and takes no new transactions. '
+      'You can restore it later.';
+  static const restoreCategory = 'Restore';
+  static const newCategoryAction = 'New category';
+  static const showArchivedCategories = 'Show archived categories';
+  static const hideArchivedCategories = 'Hide archived categories';
+  static const addTransaction = 'Add transaction';
+  static const showAll = 'Show all';
+  static const showLess = 'Show fewer';
+  static const nothingRecent = 'Nothing in the last 90 days';
+  static const transferNeedsWallets =
+      'Add a second wallet to transfer between them.';
 
   static const recurring = 'Recurring';
   static const addRecurring = 'Add recurring';

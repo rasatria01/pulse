@@ -4,6 +4,7 @@ export '../tokens.dart';
 export 'amount_text.dart';
 export 'common.dart' show PIconTile;
 export 'empty_state.dart';
+export 'money_input.dart';
 export 'p_budget_bar.dart';
 export 'p_button.dart';
 export 'p_capture_bar.dart';

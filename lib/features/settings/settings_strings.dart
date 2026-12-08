@@ -5,6 +5,9 @@ abstract final class SettingsStrings {
 
   /// Keep equal to pubspec.yaml; test/tool/update_safety_test.dart checks.
   static const version = 'Version 1.2';
+  static const categories = 'Categories';
+  static const categoriesHint =
+      'What your spending and income are sorted into.';
   static const themeSystem = 'System';
   static const themeLight = 'Light';
   static const themeDark = 'Dark';

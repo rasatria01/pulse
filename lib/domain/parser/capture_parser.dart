@@ -76,6 +76,9 @@ final _handle = RegExp(r'^@([^@>]+)$');
 // Wider than a pair half, so that a broken "@bca>" blocks instead of hiding.
 final _walletWord = RegExp(r'^@(.+)$');
 
+/// Words that make an amount something still to pay.
+const _billWords = {'pay', 'bayar', 'bill', 'tagihan', 'cicilan', 'due'};
+
 const _priorities = {
   '!low': Priority.low,
   '!l': Priority.low,
@@ -156,7 +159,9 @@ final class _Capture {
     }
 
     // A leading "- " or "* " is list punctuation.
+    var listed = false;
     if (matches.isNotEmpty && (matches.first == '-' || matches.first == '*')) {
+      listed = true;
       _claim(0, 1);
       _token(TokenKind.kindPrefix, words.first.start, words.first.end, null);
     }
@@ -209,7 +214,22 @@ final class _Capture {
       }
     }
 
+    // "kopi 25rb @bca": money with a wallet or a spending category, and nothing
+    // that says it is still to be done, was spent.
+    final spent =
+        kind == null &&
+        !listed &&
+        amount?.value != null &&
+        time == null &&
+        (date == null || today.daysUntil(date.date) <= 0) &&
+        (wallet != null || tags.any((t) => _isSpending(t.slug))) &&
+        !tags.any((t) => t.slug == 'bill' || t.slug == 'bills') &&
+        !matches.any(
+          (m) => _billWords.contains(m) || _priorities.containsKey(m),
+        );
+
     final isTransaction =
+        spent ||
         kind == CaptureKind.transaction ||
         (kind == null &&
             (sign != null ||
@@ -260,6 +280,12 @@ final class _Capture {
             time: time,
           );
   }
+
+  bool _isSpending(String slug) => ctx.categories.any(
+    (c) =>
+        c.kind == CategoryKind.outcome &&
+        (c.slug == slug || c.aliases.contains(slug)),
+  );
 
   // Vehicles.
 

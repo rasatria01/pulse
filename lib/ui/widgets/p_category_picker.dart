@@ -48,12 +48,17 @@ CategoryInput newCategoryInput(
   );
 }
 
-/// The message for a failed category save.
-String categoryError(Object error, String slug) => switch (error) {
-  ValidationFailure() when slug.isEmpty => MelaStrings.categoryNameError,
-  ConflictFailure() => MelaStrings.categoryTaken(slug),
-  _ => MelaStrings.saveFailed,
-};
+/// The message for a failed category save of [name]. [handle] is only what the
+/// user typed as one.
+String categoryError(Object error, String name, {String handle = ''}) =>
+    switch (error) {
+      ValidationFailure() when handle.isEmpty && categorySlug(name).isEmpty =>
+        MelaStrings.categoryNameError,
+      ConflictFailure() when handle.isNotEmpty =>
+        MelaStrings.categoryHandleTaken(handle),
+      ConflictFailure() => MelaStrings.categoryTaken(name),
+      _ => MelaStrings.saveFailed,
+    };
 
 /// Completes with the picked or added category id, or null if dismissed.
 /// [options] are the live categories of one kind; [onCreate] adds one by name
@@ -97,11 +102,13 @@ class _CategoryPicker extends StatefulWidget {
 class _CategoryPickerState extends State<_CategoryPicker> {
   late final _query = TextEditingController(text: widget.initialQuery)
     ..addListener(() => setState(() => _error = null));
+  final _focus = FocusNode();
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
+    _focus.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -112,11 +119,12 @@ class _CategoryPickerState extends State<_CategoryPicker> {
     try {
       final id = await widget.onCreate(name);
       if (mounted) Navigator.of(context).pop(id);
-    } on AppFailure catch (e) {
+    } catch (e) {
+      // Any failure, so the button never stays dead.
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = categoryError(e, categorySlug(name));
+        _error = categoryError(e, name);
       });
     }
   }
@@ -144,6 +152,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
     final error = _error;
     return PSheet(
       title: widget.title,
+      error: error,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,6 +163,7 @@ class _CategoryPickerState extends State<_CategoryPicker> {
             child: ShadInput(
               key: const ValueKey('category-query'),
               controller: _query,
+              focusNode: _focus,
               placeholder: const Text(MelaStrings.findCategory),
               leading: const Icon(LucideIcons.search, size: MelaSize.iconSm),
               onSubmitted: (_) {
@@ -169,6 +179,15 @@ class _CategoryPickerState extends State<_CategoryPicker> {
             spacing: MelaSpace.s2,
             runSpacing: MelaSpace.s2,
             children: [
+              // Shown before anything is typed, so adding is findable.
+              if (query.isEmpty)
+                PChip(
+                  key: const ValueKey('category-new'),
+                  label: MelaStrings.newCategory,
+                  icon: LucideIcons.plus,
+                  tone: PChipTone.placeholder,
+                  onPressed: _focus.requestFocus,
+                ),
               for (final c in shown)
                 PChip(
                   label: c.name,
@@ -186,16 +205,6 @@ class _CategoryPickerState extends State<_CategoryPicker> {
                 ),
             ],
           ),
-          if (error != null)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: MelaText.caption.copyWith(
-                  color: ShadTheme.of(context).colorScheme.destructive,
-                ),
-              ),
-            ),
         ],
       ),
     );

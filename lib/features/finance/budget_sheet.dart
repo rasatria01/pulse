@@ -35,7 +35,7 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
   String _capText(String? categoryId) => [
     for (final s
         in ref.read(budgetStatusesProvider).value ?? const <BudgetStatus>[])
-      if (s.categoryId == categoryId) '${s.cap.value}',
+      if (s.categoryId == categoryId) moneyText(s.cap.value),
   ].join();
 
   @override
@@ -88,8 +88,8 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
         (ref.watch(budgetStatusesProvider).value ?? const <BudgetStatus>[]).any(
           (s) => s.categoryId == _categoryId,
         );
-    final error = _error;
     return PSheet(
+      error: _error,
       title: FinanceStrings.editBudget,
       footer: [
         if (capped)
@@ -122,10 +122,11 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
             child: ShadInput(
               key: const ValueKey(FinanceStrings.monthlyCap),
               controller: _cap,
+              keyboardType: moneyKeyboard,
+              inputFormatters: [MoneyFormatter()],
             ),
           ),
           const Text(FinanceStrings.capNote),
-          if (error != null) FormError(error),
         ],
       ),
     );

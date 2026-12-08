@@ -24,6 +24,9 @@ enum AmountSize { hero, lg, md, sm }
 
 final _digits = NumberFormat.decimalPattern('id_ID');
 
+/// "1.500.000".
+String groupDigits(int value) => _digits.format(value);
+
 /// `Rp` + no-break space + dot-grouped digits, without a sign.
 String formatRupiah(Rupiah value) =>
     'Rp\u00a0${_digits.format(value.value.abs())}';
