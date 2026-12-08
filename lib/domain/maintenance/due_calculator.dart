@@ -57,8 +57,18 @@ final class MaintenanceDueCalculator {
     final today = clock.today();
     final latest = readings.firstOrNull;
     final first = readings.lastOrNull;
-    final fromKm = item.lastDoneKm ?? first?.km;
+    var fromKm = item.lastDoneKm ?? first?.km;
     final fromOn = item.lastDoneOn ?? first?.readOn;
+    // A correction after the last service moves it onto the new scale: the
+    // correction counts as no distance from the reading before it.
+    if (fromKm != null && fromOn != null) {
+      for (var i = 0; i < readings.length - 1; i++) {
+        final r = readings[i];
+        if (r.isCorrection && fromOn.isBefore(r.readOn)) {
+          fromKm = fromKm! + r.km - readings[i + 1].km;
+        }
+      }
+    }
 
     // KPB: a new vehicle's first service comes sooner.
     final isNew = item.lastDoneKm == 0;

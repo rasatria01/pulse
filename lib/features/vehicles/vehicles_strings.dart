@@ -6,13 +6,13 @@ abstract final class VehiclesStrings {
       'Tambahkan motor atau mobil untuk mengingat jadwal servisnya.';
   static const add = 'Tambah kendaraan';
   static const edit = 'Ubah kendaraan';
-  static const loadFailed = 'Data kendaraan tidak bisa dimuat. Buka ulang.';
+  static const loadFailed = 'Data kendaraan gagal dimuat. Coba buka lagi.';
   static const saveFailed = 'Gagal menyimpan. Coba lagi.';
 
   // Status.
   static const aman = 'Aman';
   static const segera = 'Segera';
-  static const lewat = 'Lewat';
+  static const lewat = 'Telat';
   static const off = 'Nonaktif';
   static String allGood(int n) => '$n item aman';
   static String needsAttention(int n) => '$n item perlu perhatian';
@@ -22,10 +22,10 @@ abstract final class VehiclesStrings {
   static const history = 'Riwayat servis';
   static const noHistory = 'Belum ada riwayat servis.';
   static const logService = 'Catat servis';
-  static const updateKm = 'Update km';
+  static const updateKm = 'Catat km';
   static String currentKm(String km) => '$km km';
   static const noKm = 'Km belum diisi';
-  static String readOn(String day) => 'dibaca $day';
+  static String readOn(String day) => 'dicatat $day';
   static String kmPerDay(String km) => '± $km km/hari';
   static String left(String what) => 'sisa $what';
   static String late(String what) => 'lewat $what';
@@ -40,7 +40,7 @@ abstract final class VehiclesStrings {
 
   // Vehicle form.
   static const name = 'Nama';
-  static const alias = 'Kata pendek untuk catat cepat';
+  static const alias = 'Nama singkat (untuk catat cepat)';
   static const aliasHint =
       'Contoh: revo. Lalu ketik “servis revo …” atau “km revo …”.';
   static const model = 'Model';
@@ -57,10 +57,10 @@ abstract final class VehiclesStrings {
   static const lastOilOn = 'Tanggal ganti oli terakhir';
   static const lastServiceOn = 'Tanggal servis terakhir';
   static const unknownHint =
-      'Kosongkan jika tidak tahu; dihitung dari km sekarang.';
+      'Kosongkan kalau tidak tahu, nanti dihitung dari km sekarang.';
   static const nameError = 'Isi nama kendaraan.';
   static const aliasError = 'Pakai huruf kecil atau angka, tanpa spasi.';
-  static const aliasTaken = 'Kata pendek ini sudah dipakai kendaraan lain.';
+  static const aliasTaken = 'Nama singkat ini sudah dipakai kendaraan lain.';
   static const kmError = 'Isi km dengan angka.';
   static const lastAfterNow =
       'Servis terakhir tidak boleh melebihi km sekarang.';
@@ -86,7 +86,8 @@ abstract final class VehiclesStrings {
   // Update km.
   static const correction = 'Koreksi (km boleh turun)';
   static const kmLower =
-      'Km lebih kecil dari catatan sebelumnya. Centang Koreksi bila benar.';
+      'Km lebih kecil dari catatan sebelumnya. Kalau memang benar, centang '
+      'Koreksi.';
 
   // Interval.
   static const interval = 'Interval';
@@ -97,8 +98,6 @@ abstract final class VehiclesStrings {
 
   // Notifications.
   static String reminderBody(String item) => '$item: waktunya perawatan.';
-  static const nudgeBody = 'Sudah 2 minggu km belum diupdate.';
-
-  // Today.
-  static String todayCard(int n) => '$n perawatan kendaraan perlu perhatian';
+  static const nudgeBody =
+      'Sudah 2 minggu km belum dicatat. Cek odometer, yuk.';
 }

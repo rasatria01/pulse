@@ -93,7 +93,7 @@ const _remMotor = CatalogItem(
   'Kampas / sepatu rem',
   MaintenanceAction.cek,
   intervalKm: 4000,
-  note: 'Ganti saat indikator keausan sudah di batas.',
+  note: 'Ganti kalau indikator aus sudah di batas.',
 );
 const _minyakRemMotor = CatalogItem(
   ItemKeys.minyakRem,

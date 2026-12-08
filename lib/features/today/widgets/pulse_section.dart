@@ -102,7 +102,7 @@ class _VehicleCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$_vehicles · $count perlu perhatian',
+                        '$_vehicles · $count $_attention',
                         style: MelaText.bodyStrong,
                       ),
                       for (final line in lines)
@@ -125,4 +125,6 @@ class _VehicleCard extends ConsumerWidget {
   }
 }
 
+// Here: features/today may not import features/vehicles.
 const _vehicles = 'Kendaraan';
+const _attention = 'perlu perhatian';

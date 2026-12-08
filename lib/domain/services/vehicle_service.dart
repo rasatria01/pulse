@@ -133,6 +133,7 @@ class VehicleService {
     }
     final log = await _unitOfWork.run(() async {
       final readings = await _vehicles.readings(input.vehicleId);
+      _checkKm(readings, input.km, input.doneOn);
       final cost = input.cost;
       String? transactionId;
       if (cost != null) {
@@ -151,8 +152,15 @@ class VehicleService {
       final log = await _maintenance.createLog(
         input.copyWith(transactionId: transactionId),
       );
-      if (readings.isEmpty || input.km > readings.first.km) {
-        await _vehicles.addReading(input.vehicleId, input.km, input.doneOn);
+      final latest = readings.firstOrNull;
+      if (latest == null ||
+          (input.km > latest.km && !input.doneOn.isBefore(latest.readOn))) {
+        await _vehicles.addReading(
+          input.vehicleId,
+          input.km,
+          input.doneOn,
+          sourceLogId: log.id,
+        );
       }
       for (final id in input.itemIds) {
         await _maintenance.refreshLastDone(id);
@@ -164,20 +172,15 @@ class VehicleService {
   }
 
   /// Deletes a log, and its expense too when [withExpense]. The km reading
-  /// the log added goes with it, unless it is the vehicle's first one.
+  /// the log added goes with it.
   Future<void> deleteLog(String logId, {required bool withExpense}) async {
     final log = await _unitOfWork.run(() async {
       final log = await _maintenance.findLog(logId);
       if (log == null) throw NotFoundFailure('service log $logId');
       await _maintenance.softDeleteLog(logId);
-      final readings = await _vehicles.readings(log.vehicleId);
-      final added = readings
-          .take(readings.length - 1)
-          .where(
-            (r) => !r.isCorrection && r.km == log.km && r.readOn == log.doneOn,
-          )
-          .firstOrNull;
-      if (added != null) await _vehicles.deleteReading(added.id);
+      for (final r in await _vehicles.readings(log.vehicleId)) {
+        if (r.sourceLogId == log.id) await _vehicles.deleteReading(r.id);
+      }
       final tx = log.transactionId;
       if (withExpense && tx != null) await _transactions.softDelete(tx);
       for (final id in log.itemIds) {
@@ -234,6 +237,21 @@ class VehicleService {
     );
     await _reschedule(item.vehicleId);
     return item;
+  }
+
+  /// A km must fit the readings around [on]: none before it higher, none
+  /// after it lower. Readings before the latest correction do not count.
+  static void _checkKm(List<OdometerReading> readings, int km, LocalDate on) {
+    for (final r in readings) {
+      final before = !r.readOn.isAfter(on);
+      if ((before && r.km > km) || (!before && r.km < km)) {
+        throw const ValidationFailure(
+          'km does not fit the readings around that day',
+          field: 'km',
+        );
+      }
+      if (r.isCorrection) break;
+    }
   }
 
   /// The Transport outcome category, or null for Uncategorized.

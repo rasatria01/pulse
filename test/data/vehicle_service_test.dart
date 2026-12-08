@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pulse/core/failures.dart';
+import 'package:pulse/core/local_date.dart';
 import 'package:pulse/core/rupiah.dart';
 import 'package:pulse/data/platform/alarm_platform.dart';
 import 'package:pulse/data/platform/local_notifications_scheduler.dart';
@@ -8,6 +9,7 @@ import 'package:pulse/domain/entities/category.dart';
 import 'package:pulse/domain/entities/vehicle.dart';
 import 'package:pulse/domain/maintenance/catalog.dart';
 import 'package:pulse/domain/maintenance/due_calculator.dart';
+import 'package:pulse/domain/entities/search.dart';
 import 'package:pulse/domain/entities/tag.dart';
 import 'package:pulse/domain/parser/capture_parser.dart';
 import 'package:pulse/domain/parser/parse_result.dart';
@@ -265,5 +267,75 @@ void main() {
     expect((await h.vehicles.readings(v.id)).first.km, 26000);
     await capture.undo(km);
     expect((await h.vehicles.readings(v.id)).first.km, 25000);
+
+    // A car has no periodic item: plain "servis" logs its oil.
+    final kijang = await service.create(
+      const VehicleInput(
+        name: 'Kijang',
+        alias: 'kijang',
+        modelKey: 'toyota_kijang_lgx_1_8_2002',
+        type: VehicleType.mobil,
+      ),
+      currentKm: 254000,
+      baselineNote: 'Data awal',
+    );
+    final car = await capture.commit(await parse('servis kijang 255000'));
+    final carLog = (await h.maintenance.findLog(car.entityId))!;
+    final oil = (await h.maintenance.items(kijang.id))
+        .firstWhere((i) => i.key == ItemKeys.oli);
+    expect(carLog.itemIds, [oil.id]);
+  });
+
+  test('a log takes back only its own km; km must fit the dates', () async {
+    final v = await revo();
+    final oil = (await h.maintenance.items(v.id))
+        .firstWhere((i) => i.key == ItemKeys.oli);
+    ServiceLogInput input(int km, LocalDate on) =>
+        ServiceLogInput(vehicleId: v.id, doneOn: on, km: km, itemIds: [oil.id]);
+    // Higher than a later reading, or lower than an earlier one.
+    await service.updateKm(v.id, 25200);
+    await expectLater(
+      service.logService(
+        input(25300, today.addDays(-1)),
+        expenseDescription: 'x',
+      ),
+      throwsA(isA<ValidationFailure>()),
+    );
+    await expectLater(
+      service.logService(input(24900, today), expenseDescription: 'x'),
+      throwsA(isA<ValidationFailure>()),
+    );
+
+    // A log at the same km as the user's reading adds none, so deleting it
+    // leaves the user's reading alone.
+    final same = await service.logService(
+      input(25200, today),
+      expenseDescription: 'x',
+    );
+    await service.deleteLog(same.id, withExpense: false);
+    expect((await h.vehicles.readings(v.id)).first.km, 25200);
+
+    final log = await service.logService(
+      input(25400, today),
+      expenseDescription: 'x',
+    );
+    expect((await h.vehicles.readings(v.id)).first.sourceLogId, log.id);
+    await service.deleteLog(log.id, withExpense: false);
+    expect((await h.vehicles.readings(v.id)).first.km, 25200);
+  });
+
+  test('deleting a vehicle takes its logs out of search', () async {
+    final v = await revo();
+    expect(
+      await h.search.search(const SearchQuery(text: 'data awal')),
+      isNotEmpty,
+    );
+    await service.delete(v.id);
+    expect(
+      await h.search.search(const SearchQuery(text: 'data awal')),
+      isEmpty,
+    );
+    expect(await h.maintenance.items(v.id), isEmpty);
+    expect(await h.vehicles.readings(v.id), isEmpty);
   });
 }

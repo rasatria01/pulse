@@ -86,13 +86,33 @@ final class DriftVehicleRepository implements VehicleRepository {
   );
 
   @override
-  Future<void> softDelete(String id) => guard(() async {
-    final changed = await _write(
-      id,
-      VehiclesCompanion(isDeleted: const Value(1), updatedAt: Value(_now)),
-    );
-    if (changed == 0) throw NotFoundFailure('vehicle $id');
-  });
+  Future<void> softDelete(String id) => guard(
+    () => _db.transaction(() async {
+      final now = _now;
+      final changed = await _write(
+        id,
+        VehiclesCompanion(isDeleted: const Value(1), updatedAt: Value(now)),
+      );
+      if (changed == 0) throw NotFoundFailure('vehicle $id');
+      // Its logs leave search, and an export blanks their text.
+      for (final table in const [
+        'odometer_readings',
+        'maintenance_items',
+        'service_logs',
+      ]) {
+        await _db.customUpdate(
+          'UPDATE $table SET is_deleted = 1, updated_at = ? '
+          'WHERE vehicle_id = ? AND is_deleted = 0',
+          variables: [Variable<int>(now), Variable<String>(id)],
+          updates: {
+            _db.odometerReadings,
+            _db.maintenanceItems,
+            _db.serviceLogs,
+          },
+        );
+      }
+    }),
+  );
 
   @override
   Stream<List<OdometerReading>> watchReadings(String vehicleId) =>
@@ -108,6 +128,7 @@ final class DriftVehicleRepository implements VehicleRepository {
     int km,
     LocalDate on, {
     bool correction = false,
+    String? sourceLogId,
   }) => guard(
     () => _db.transaction(() async {
       if (km < 0 || km > maxKm) {
@@ -141,6 +162,7 @@ final class DriftVehicleRepository implements VehicleRepository {
               km: km,
               readOn: on.toIso(),
               isCorrection: Value(correction ? 1 : 0),
+              sourceLogId: Value(sourceLogId),
               createdAt: now,
               updatedAt: now,
             ),

@@ -775,7 +775,7 @@
       "data": {
         "on": 8,
         "name": "ix_ai_scheduled",
-        "sql": "CREATE INDEX ix_ai_scheduled ON action_items(scheduled_start)\n  WHERE scheduled_start IS NOT NULL AND is_deleted = 0;",
+        "sql": "CREATE INDEX ix_ai_scheduled ON action_items(scheduled_start)\r\n  WHERE scheduled_start IS NOT NULL AND is_deleted = 0;",
         "unique": false,
         "columns": []
       }
@@ -789,7 +789,7 @@
       "data": {
         "on": 8,
         "name": "ix_ai_inbox",
-        "sql": "CREATE INDEX ix_ai_inbox ON action_items(status, due_date, priority)\n  WHERE scheduled_start IS NULL AND is_deleted = 0;",
+        "sql": "CREATE INDEX ix_ai_inbox ON action_items(status, due_date, priority)\r\n  WHERE scheduled_start IS NULL AND is_deleted = 0;",
         "unique": false,
         "columns": []
       }
@@ -1653,7 +1653,7 @@
       "data": {
         "on": 22,
         "name": "ix_occ_pending",
-        "sql": "CREATE INDEX ix_occ_pending ON recurring_occurrences(occurrence_date)\n  WHERE status = 'pending' AND is_deleted = 0;",
+        "sql": "CREATE INDEX ix_occ_pending ON recurring_occurrences(occurrence_date)\r\n  WHERE status = 'pending' AND is_deleted = 0;",
         "unique": false,
         "columns": []
       }
@@ -1982,7 +1982,7 @@
           30
         ],
         "name": "trg_tx_fts_ins",
-        "sql": "CREATE TRIGGER trg_tx_fts_ins AFTER INSERT ON transactions WHEN NEW.is_deleted = 0 BEGIN\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    VALUES ('transaction', NEW.id, NEW.description, '');\nEND;"
+        "sql": "CREATE TRIGGER trg_tx_fts_ins AFTER INSERT ON transactions WHEN NEW.is_deleted = 0 BEGIN\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    VALUES ('transaction', NEW.id, NEW.description, '');\r\nEND;"
       }
     },
     {
@@ -1999,7 +1999,7 @@
           30
         ],
         "name": "trg_tx_fts_upd",
-        "sql": "CREATE TRIGGER trg_tx_fts_upd AFTER UPDATE OF description, is_deleted ON transactions BEGIN\n  DELETE FROM search_index WHERE entity_type = 'transaction' AND entity_id = OLD.id;\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    SELECT 'transaction', NEW.id, NEW.description, '' WHERE NEW.is_deleted = 0;\nEND;"
+        "sql": "CREATE TRIGGER trg_tx_fts_upd AFTER UPDATE OF description, is_deleted ON transactions BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'transaction' AND entity_id = OLD.id;\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    SELECT 'transaction', NEW.id, NEW.description, '' WHERE NEW.is_deleted = 0;\r\nEND;"
       }
     },
     {
@@ -2016,7 +2016,7 @@
           30
         ],
         "name": "trg_tx_fts_del",
-        "sql": "CREATE TRIGGER trg_tx_fts_del AFTER DELETE ON transactions BEGIN\n  DELETE FROM search_index WHERE entity_type = 'transaction' AND entity_id = OLD.id;\nEND;"
+        "sql": "CREATE TRIGGER trg_tx_fts_del AFTER DELETE ON transactions BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'transaction' AND entity_id = OLD.id;\r\nEND;"
       }
     },
     {
@@ -2033,7 +2033,7 @@
           30
         ],
         "name": "trg_ai_fts_ins",
-        "sql": "CREATE TRIGGER trg_ai_fts_ins AFTER INSERT ON action_items WHEN NEW.is_deleted = 0 BEGIN\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    VALUES ('action_item', NEW.id, NEW.title, NEW.body);\nEND;"
+        "sql": "CREATE TRIGGER trg_ai_fts_ins AFTER INSERT ON action_items WHEN NEW.is_deleted = 0 BEGIN\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    VALUES ('action_item', NEW.id, NEW.title, NEW.body);\r\nEND;"
       }
     },
     {
@@ -2050,7 +2050,7 @@
           30
         ],
         "name": "trg_ai_fts_upd",
-        "sql": "CREATE TRIGGER trg_ai_fts_upd AFTER UPDATE OF title, body, is_deleted ON action_items BEGIN\n  DELETE FROM search_index WHERE entity_type = 'action_item' AND entity_id = OLD.id;\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    SELECT 'action_item', NEW.id, NEW.title, NEW.body WHERE NEW.is_deleted = 0;\nEND;"
+        "sql": "CREATE TRIGGER trg_ai_fts_upd AFTER UPDATE OF title, body, is_deleted ON action_items BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'action_item' AND entity_id = OLD.id;\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    SELECT 'action_item', NEW.id, NEW.title, NEW.body WHERE NEW.is_deleted = 0;\r\nEND;"
       }
     },
     {
@@ -2067,7 +2067,7 @@
           30
         ],
         "name": "trg_ai_fts_del",
-        "sql": "CREATE TRIGGER trg_ai_fts_del AFTER DELETE ON action_items BEGIN\n  DELETE FROM search_index WHERE entity_type = 'action_item' AND entity_id = OLD.id;\nEND;"
+        "sql": "CREATE TRIGGER trg_ai_fts_del AFTER DELETE ON action_items BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'action_item' AND entity_id = OLD.id;\r\nEND;"
       }
     },
     {
@@ -2084,7 +2084,7 @@
           30
         ],
         "name": "trg_note_fts_ins",
-        "sql": "CREATE TRIGGER trg_note_fts_ins AFTER INSERT ON notes WHEN NEW.is_deleted = 0 BEGIN\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    VALUES ('note', NEW.id, NEW.title, NEW.body);\nEND;"
+        "sql": "CREATE TRIGGER trg_note_fts_ins AFTER INSERT ON notes WHEN NEW.is_deleted = 0 BEGIN\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    VALUES ('note', NEW.id, NEW.title, NEW.body);\r\nEND;"
       }
     },
     {
@@ -2101,7 +2101,7 @@
           30
         ],
         "name": "trg_note_fts_upd",
-        "sql": "CREATE TRIGGER trg_note_fts_upd AFTER UPDATE OF title, body, is_deleted ON notes BEGIN\n  DELETE FROM search_index WHERE entity_type = 'note' AND entity_id = OLD.id;\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    SELECT 'note', NEW.id, NEW.title, NEW.body WHERE NEW.is_deleted = 0;\nEND;"
+        "sql": "CREATE TRIGGER trg_note_fts_upd AFTER UPDATE OF title, body, is_deleted ON notes BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'note' AND entity_id = OLD.id;\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    SELECT 'note', NEW.id, NEW.title, NEW.body WHERE NEW.is_deleted = 0;\r\nEND;"
       }
     },
     {
@@ -2118,7 +2118,7 @@
           30
         ],
         "name": "trg_note_fts_del",
-        "sql": "CREATE TRIGGER trg_note_fts_del AFTER DELETE ON notes BEGIN\n  DELETE FROM search_index WHERE entity_type = 'note' AND entity_id = OLD.id;\nEND;"
+        "sql": "CREATE TRIGGER trg_note_fts_del AFTER DELETE ON notes BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'note' AND entity_id = OLD.id;\r\nEND;"
       }
     },
     {
@@ -2356,6 +2356,16 @@
             "nullable": false,
             "customConstraints": "NOT NULL DEFAULT 0 CHECK (is_correction IN (0, 1))",
             "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "source_log_id",
+            "getter_name": "sourceLogId",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": "",
+            "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
           },
@@ -2800,11 +2810,27 @@
         ],
         "is_virtual": false,
         "without_rowid": false,
-        "constraints": []
+        "constraints": [
+          "CHECK(transaction_id IS NULL OR cost IS NOT NULL)"
+        ]
       }
     },
     {
       "id": 49,
+      "references": [
+        48
+      ],
+      "type": "index",
+      "data": {
+        "on": 48,
+        "name": "ux_logs_tx",
+        "sql": "CREATE UNIQUE INDEX ux_logs_tx ON service_logs(transaction_id) WHERE transaction_id IS NOT NULL;",
+        "unique": true,
+        "columns": []
+      }
+    },
+    {
+      "id": 50,
       "references": [
         48
       ],
@@ -2818,7 +2844,7 @@
       }
     },
     {
-      "id": 50,
+      "id": 51,
       "references": [
         48,
         45
@@ -2915,34 +2941,17 @@
       }
     },
     {
-      "id": 51,
+      "id": 52,
       "references": [
-        50
+        51
       ],
       "type": "index",
       "data": {
-        "on": 50,
+        "on": 51,
         "name": "ix_log_items_item",
         "sql": "CREATE INDEX ix_log_items_item ON service_log_items(maintenance_item_id) WHERE is_deleted = 0;",
         "unique": false,
         "columns": []
-      }
-    },
-    {
-      "id": 52,
-      "references": [
-        40,
-        30
-      ],
-      "type": "trigger",
-      "data": {
-        "on": 40,
-        "references_in_body": [
-          40,
-          30
-        ],
-        "name": "trg_vehicle_fts_ins",
-        "sql": "CREATE TRIGGER trg_vehicle_fts_ins AFTER INSERT ON vehicles WHEN NEW.is_deleted = 0 BEGIN\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    VALUES ('vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes);\nEND;"
       }
     },
     {
@@ -2958,8 +2967,8 @@
           40,
           30
         ],
-        "name": "trg_vehicle_fts_upd",
-        "sql": "CREATE TRIGGER trg_vehicle_fts_upd AFTER UPDATE OF name, alias, plate, notes, is_deleted ON vehicles BEGIN\n  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    SELECT 'vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes\n    WHERE NEW.is_deleted = 0;\nEND;"
+        "name": "trg_vehicle_fts_ins",
+        "sql": "CREATE TRIGGER trg_vehicle_fts_ins AFTER INSERT ON vehicles WHEN NEW.is_deleted = 0 BEGIN\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    VALUES ('vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes);\r\nEND;"
       }
     },
     {
@@ -2975,25 +2984,25 @@
           40,
           30
         ],
-        "name": "trg_vehicle_fts_del",
-        "sql": "CREATE TRIGGER trg_vehicle_fts_del AFTER DELETE ON vehicles BEGIN\n  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;\nEND;"
+        "name": "trg_vehicle_fts_upd",
+        "sql": "CREATE TRIGGER trg_vehicle_fts_upd AFTER UPDATE OF name, alias, plate, notes, is_deleted ON vehicles BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    SELECT 'vehicle', NEW.id, NEW.name, NEW.alias || ' ' || NEW.plate || ' ' || NEW.notes\r\n    WHERE NEW.is_deleted = 0;\r\nEND;"
       }
     },
     {
       "id": 55,
       "references": [
-        48,
+        40,
         30
       ],
       "type": "trigger",
       "data": {
-        "on": 48,
+        "on": 40,
         "references_in_body": [
-          48,
+          40,
           30
         ],
-        "name": "trg_log_fts_ins",
-        "sql": "CREATE TRIGGER trg_log_fts_ins AFTER INSERT ON service_logs WHEN NEW.is_deleted = 0 BEGIN\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    VALUES ('service_log', NEW.id, NEW.bengkel, NEW.note);\nEND;"
+        "name": "trg_vehicle_fts_del",
+        "sql": "CREATE TRIGGER trg_vehicle_fts_del AFTER DELETE ON vehicles BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'vehicle' AND entity_id = OLD.id;\r\nEND;"
       }
     },
     {
@@ -3009,8 +3018,8 @@
           48,
           30
         ],
-        "name": "trg_log_fts_upd",
-        "sql": "CREATE TRIGGER trg_log_fts_upd AFTER UPDATE OF bengkel, note, is_deleted ON service_logs BEGIN\n  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;\n  INSERT INTO search_index(entity_type, entity_id, title, body)\n    SELECT 'service_log', NEW.id, NEW.bengkel, NEW.note WHERE NEW.is_deleted = 0;\nEND;"
+        "name": "trg_log_fts_ins",
+        "sql": "CREATE TRIGGER trg_log_fts_ins AFTER INSERT ON service_logs WHEN NEW.is_deleted = 0 BEGIN\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    VALUES ('service_log', NEW.id, NEW.bengkel, NEW.note);\r\nEND;"
       }
     },
     {
@@ -3026,8 +3035,25 @@
           48,
           30
         ],
+        "name": "trg_log_fts_upd",
+        "sql": "CREATE TRIGGER trg_log_fts_upd AFTER UPDATE OF bengkel, note, is_deleted ON service_logs BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;\r\n  INSERT INTO search_index(entity_type, entity_id, title, body)\r\n    SELECT 'service_log', NEW.id, NEW.bengkel, NEW.note WHERE NEW.is_deleted = 0;\r\nEND;"
+      }
+    },
+    {
+      "id": 58,
+      "references": [
+        48,
+        30
+      ],
+      "type": "trigger",
+      "data": {
+        "on": 48,
+        "references_in_body": [
+          48,
+          30
+        ],
         "name": "trg_log_fts_del",
-        "sql": "CREATE TRIGGER trg_log_fts_del AFTER DELETE ON service_logs BEGIN\n  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;\nEND;"
+        "sql": "CREATE TRIGGER trg_log_fts_del AFTER DELETE ON service_logs BEGIN\r\n  DELETE FROM search_index WHERE entity_type = 'service_log' AND entity_id = OLD.id;\r\nEND;"
       }
     }
   ],
@@ -3424,7 +3450,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"odometer_readings\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"vehicle_id\" TEXT NOT NULL REFERENCES vehicles(id), \"km\" INTEGER NOT NULL CHECK (km >= 0), \"read_on\" TEXT NOT NULL, \"is_correction\" INTEGER NOT NULL DEFAULT 0 CHECK (is_correction IN (0, 1)), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"is_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"odometer_readings\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"vehicle_id\" TEXT NOT NULL REFERENCES vehicles(id), \"km\" INTEGER NOT NULL CHECK (km >= 0), \"read_on\" TEXT NOT NULL, \"is_correction\" INTEGER NOT NULL DEFAULT 0 CHECK (is_correction IN (0, 1)), \"source_log_id\" TEXT, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"is_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0, 1)));"
         }
       ]
     },
@@ -3469,7 +3495,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"service_logs\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"vehicle_id\" TEXT NOT NULL REFERENCES vehicles(id), \"done_on\" TEXT NOT NULL, \"km\" INTEGER NOT NULL CHECK (km >= 0), \"bengkel\" TEXT NOT NULL DEFAULT '', \"note\" TEXT NOT NULL DEFAULT '', \"cost\" INTEGER CHECK (cost IS NULL OR cost > 0), \"transaction_id\" TEXT REFERENCES transactions(id), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"is_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"service_logs\" (\"id\" TEXT NOT NULL PRIMARY KEY, \"vehicle_id\" TEXT NOT NULL REFERENCES vehicles(id), \"done_on\" TEXT NOT NULL, \"km\" INTEGER NOT NULL CHECK (km >= 0), \"bengkel\" TEXT NOT NULL DEFAULT '', \"note\" TEXT NOT NULL DEFAULT '', \"cost\" INTEGER CHECK (cost IS NULL OR cost > 0), \"transaction_id\" TEXT REFERENCES transactions(id), \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"is_deleted\" INTEGER NOT NULL DEFAULT 0 CHECK (is_deleted IN (0, 1)), CHECK(transaction_id IS NULL OR cost IS NOT NULL));"
+        }
+      ]
+    },
+    {
+      "name": "ux_logs_tx",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE UNIQUE INDEX ux_logs_tx ON service_logs (transaction_id) WHERE transaction_id IS NOT NULL"
         }
       ]
     },

@@ -47,6 +47,7 @@ abstract class OdometerReading with _$OdometerReading {
     required int km,
     required LocalDate readOn,
     @Default(false) bool isCorrection,
+    String? sourceLogId, // set when a service log added it
     required DateTime createdAt,
   }) = _OdometerReading;
 }

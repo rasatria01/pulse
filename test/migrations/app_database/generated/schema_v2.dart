@@ -7090,6 +7090,14 @@ class OdometerReadings extends Table
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_correction IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  late final GeneratedColumn<String> sourceLogId = GeneratedColumn<String>(
+    'source_log_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
     'created_at',
     aliasedName,
@@ -7122,6 +7130,7 @@ class OdometerReadings extends Table
     km,
     readOn,
     isCorrection,
+    sourceLogId,
     createdAt,
     updatedAt,
     isDeleted,
@@ -7157,6 +7166,10 @@ class OdometerReadings extends Table
         DriftSqlType.int,
         data['${effectivePrefix}is_correction'],
       )!,
+      sourceLogId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_log_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -7188,6 +7201,7 @@ class OdometerReadingsData extends DataClass
   final int km;
   final String readOn;
   final int isCorrection;
+  final String? sourceLogId;
   final int createdAt;
   final int updatedAt;
   final int isDeleted;
@@ -7197,6 +7211,7 @@ class OdometerReadingsData extends DataClass
     required this.km,
     required this.readOn,
     required this.isCorrection,
+    this.sourceLogId,
     required this.createdAt,
     required this.updatedAt,
     required this.isDeleted,
@@ -7209,6 +7224,9 @@ class OdometerReadingsData extends DataClass
     map['km'] = Variable<int>(km);
     map['read_on'] = Variable<String>(readOn);
     map['is_correction'] = Variable<int>(isCorrection);
+    if (!nullToAbsent || sourceLogId != null) {
+      map['source_log_id'] = Variable<String>(sourceLogId);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     map['is_deleted'] = Variable<int>(isDeleted);
@@ -7222,6 +7240,9 @@ class OdometerReadingsData extends DataClass
       km: Value(km),
       readOn: Value(readOn),
       isCorrection: Value(isCorrection),
+      sourceLogId: sourceLogId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceLogId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       isDeleted: Value(isDeleted),
@@ -7239,6 +7260,7 @@ class OdometerReadingsData extends DataClass
       km: serializer.fromJson<int>(json['km']),
       readOn: serializer.fromJson<String>(json['readOn']),
       isCorrection: serializer.fromJson<int>(json['isCorrection']),
+      sourceLogId: serializer.fromJson<String?>(json['sourceLogId']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       isDeleted: serializer.fromJson<int>(json['isDeleted']),
@@ -7253,6 +7275,7 @@ class OdometerReadingsData extends DataClass
       'km': serializer.toJson<int>(km),
       'readOn': serializer.toJson<String>(readOn),
       'isCorrection': serializer.toJson<int>(isCorrection),
+      'sourceLogId': serializer.toJson<String?>(sourceLogId),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'isDeleted': serializer.toJson<int>(isDeleted),
@@ -7265,6 +7288,7 @@ class OdometerReadingsData extends DataClass
     int? km,
     String? readOn,
     int? isCorrection,
+    Value<String?> sourceLogId = const Value.absent(),
     int? createdAt,
     int? updatedAt,
     int? isDeleted,
@@ -7274,6 +7298,7 @@ class OdometerReadingsData extends DataClass
     km: km ?? this.km,
     readOn: readOn ?? this.readOn,
     isCorrection: isCorrection ?? this.isCorrection,
+    sourceLogId: sourceLogId.present ? sourceLogId.value : this.sourceLogId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     isDeleted: isDeleted ?? this.isDeleted,
@@ -7287,6 +7312,9 @@ class OdometerReadingsData extends DataClass
       isCorrection: data.isCorrection.present
           ? data.isCorrection.value
           : this.isCorrection,
+      sourceLogId: data.sourceLogId.present
+          ? data.sourceLogId.value
+          : this.sourceLogId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
@@ -7301,6 +7329,7 @@ class OdometerReadingsData extends DataClass
           ..write('km: $km, ')
           ..write('readOn: $readOn, ')
           ..write('isCorrection: $isCorrection, ')
+          ..write('sourceLogId: $sourceLogId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted')
@@ -7315,6 +7344,7 @@ class OdometerReadingsData extends DataClass
     km,
     readOn,
     isCorrection,
+    sourceLogId,
     createdAt,
     updatedAt,
     isDeleted,
@@ -7328,6 +7358,7 @@ class OdometerReadingsData extends DataClass
           other.km == this.km &&
           other.readOn == this.readOn &&
           other.isCorrection == this.isCorrection &&
+          other.sourceLogId == this.sourceLogId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.isDeleted == this.isDeleted);
@@ -7339,6 +7370,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
   final Value<int> km;
   final Value<String> readOn;
   final Value<int> isCorrection;
+  final Value<String?> sourceLogId;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> isDeleted;
@@ -7349,6 +7381,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
     this.km = const Value.absent(),
     this.readOn = const Value.absent(),
     this.isCorrection = const Value.absent(),
+    this.sourceLogId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.isDeleted = const Value.absent(),
@@ -7360,6 +7393,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
     required int km,
     required String readOn,
     this.isCorrection = const Value.absent(),
+    this.sourceLogId = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.isDeleted = const Value.absent(),
@@ -7376,6 +7410,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
     Expression<int>? km,
     Expression<String>? readOn,
     Expression<int>? isCorrection,
+    Expression<String>? sourceLogId,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? isDeleted,
@@ -7387,6 +7422,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
       if (km != null) 'km': km,
       if (readOn != null) 'read_on': readOn,
       if (isCorrection != null) 'is_correction': isCorrection,
+      if (sourceLogId != null) 'source_log_id': sourceLogId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (isDeleted != null) 'is_deleted': isDeleted,
@@ -7400,6 +7436,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
     Value<int>? km,
     Value<String>? readOn,
     Value<int>? isCorrection,
+    Value<String?>? sourceLogId,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? isDeleted,
@@ -7411,6 +7448,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
       km: km ?? this.km,
       readOn: readOn ?? this.readOn,
       isCorrection: isCorrection ?? this.isCorrection,
+      sourceLogId: sourceLogId ?? this.sourceLogId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isDeleted: isDeleted ?? this.isDeleted,
@@ -7436,6 +7474,9 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
     if (isCorrection.present) {
       map['is_correction'] = Variable<int>(isCorrection.value);
     }
+    if (sourceLogId.present) {
+      map['source_log_id'] = Variable<String>(sourceLogId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -7459,6 +7500,7 @@ class OdometerReadingsCompanion extends UpdateCompanion<OdometerReadingsData> {
           ..write('km: $km, ')
           ..write('readOn: $readOn, ')
           ..write('isCorrection: $isCorrection, ')
+          ..write('sourceLogId: $sourceLogId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted, ')
@@ -8475,6 +8517,10 @@ class ServiceLogs extends Table with TableInfo<ServiceLogs, ServiceLogsData> {
   }
 
   @override
+  List<String> get customConstraints => const [
+    'CHECK(transaction_id IS NULL OR cost IS NOT NULL)',
+  ];
+  @override
   bool get dontWriteConstraints => true;
 }
 
@@ -9298,6 +9344,10 @@ class DatabaseAtV2 extends GeneratedDatabase {
     'CREATE UNIQUE INDEX ux_mi_notif ON maintenance_items (notif_id) WHERE notif_id IS NOT NULL',
   );
   late final ServiceLogs serviceLogs = ServiceLogs(this);
+  late final Index uxLogsTx = Index(
+    'ux_logs_tx',
+    'CREATE UNIQUE INDEX ux_logs_tx ON service_logs (transaction_id) WHERE transaction_id IS NOT NULL',
+  );
   late final Index ixLogsVehicle = Index(
     'ix_logs_vehicle',
     'CREATE INDEX ix_logs_vehicle ON service_logs (vehicle_id, done_on) WHERE is_deleted = 0',
@@ -9385,6 +9435,7 @@ class DatabaseAtV2 extends GeneratedDatabase {
     uxMiVehicleKey,
     uxMiNotif,
     serviceLogs,
+    uxLogsTx,
     ixLogsVehicle,
     serviceLogItems,
     ixLogItemsItem,

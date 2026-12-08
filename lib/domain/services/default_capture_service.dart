@@ -7,6 +7,7 @@ import '../entities/search.dart';
 import '../entities/tag.dart';
 import '../entities/transaction.dart';
 import '../entities/vehicle.dart';
+import '../maintenance/catalog.dart';
 import '../parser/parse_result.dart';
 import '../repositories/action_item_repository.dart';
 import '../repositories/maintenance_repository.dart';
@@ -171,10 +172,23 @@ final class DefaultCaptureService implements CaptureService {
   Future<ServiceLog> _service(VehicleServiceDraft d) async {
     final service = vehicles!;
     final items = await maintenance!.items(d.vehicleId);
-    final ids = [
+    var ids = [
       for (final key in d.itemKeys)
         ...items.where((i) => i.key == key).map((i) => i.id),
     ];
+    // Plain "servis kijang ...": a car has no periodic item; its oil is the
+    // usual service.
+    if (ids.isEmpty &&
+        d.itemKeys.length == 1 &&
+        d.itemKeys.single == ItemKeys.servis) {
+      ids = [...items.where((i) => i.key == ItemKeys.oli).map((i) => i.id)];
+    }
+    if (ids.isEmpty) {
+      throw const ValidationFailure(
+        'no such item on the vehicle',
+        field: 'items',
+      );
+    }
     final vehicle = await service.find(d.vehicleId);
     final cost = d.cost;
     return service.logService(

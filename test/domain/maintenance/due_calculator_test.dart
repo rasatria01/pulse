@@ -131,4 +131,21 @@ void main() {
       expect(due.dueOn, today.addDays(10));
     },
   );
+
+  test('a correction after the last service moves it onto the new scale', () {
+    final item = _item(
+      km: 1500,
+      doneKm: 30000,
+      doneOn: const LocalDate(2026, 11, 1),
+    );
+    // Meter replaced at 30500: it now reads 0, then 1200.
+    final due = _calc.due(item, [
+      _r(1200, today),
+      _r(0, const LocalDate(2026, 11, 10), correction: true),
+      _r(30500, const LocalDate(2026, 11, 9)),
+    ]);
+    expect(due.dueKm, 1000);
+    expect(due.remainingKm, -200);
+    expect(due.status, DueStatus.lewat);
+  });
 }

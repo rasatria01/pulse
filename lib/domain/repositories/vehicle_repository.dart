@@ -8,6 +8,8 @@ abstract interface class VehicleRepository {
   Future<Vehicle> create(VehicleInput input);
   Future<Vehicle> update(String id, VehicleInput input);
   Future<void> setNotifId(String id, int notifId);
+
+  /// With its readings, items and service logs.
   Future<void> softDelete(String id);
 
   /// Newest first: by date, then by entry.
@@ -21,6 +23,7 @@ abstract interface class VehicleRepository {
     int km,
     LocalDate on, {
     bool correction = false,
+    String? sourceLogId,
   });
   Future<void> deleteReading(String id);
 }

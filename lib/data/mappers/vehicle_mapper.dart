@@ -28,6 +28,7 @@ extension OdometerReadingRowMapper on OdometerReadingRow {
     km: km,
     readOn: LocalDate.parse(readOn),
     isCorrection: isCorrection == 1,
+    sourceLogId: sourceLogId,
     createdAt: instant(createdAt),
   );
 }

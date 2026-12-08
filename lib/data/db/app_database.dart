@@ -53,6 +53,7 @@ class AppDatabase extends _$AppDatabase {
             schema.uxMiNotif,
             schema.serviceLogs,
             schema.ixLogsVehicle,
+            schema.uxLogsTx,
             schema.serviceLogItems,
             schema.ixLogItemsItem,
             schema.trgVehicleFtsIns,
