@@ -41,7 +41,8 @@ abstract final class VehiclesStrings {
   // Vehicle form.
   static const name = 'Nama';
   static const alias = 'Kata pendek untuk catat cepat';
-  static const aliasHint = 'Contoh: revo. Lalu ketik “servis revo …” atau “km revo …”.';
+  static const aliasHint =
+      'Contoh: revo. Lalu ketik “servis revo …” atau “km revo …”.';
   static const model = 'Model';
   static const lainnya = 'Lainnya';
   static const type = 'Jenis';
@@ -61,7 +62,8 @@ abstract final class VehiclesStrings {
   static const aliasError = 'Pakai huruf kecil atau angka, tanpa spasi.';
   static const aliasTaken = 'Kata pendek ini sudah dipakai kendaraan lain.';
   static const kmError = 'Isi km dengan angka.';
-  static const lastAfterNow = 'Servis terakhir tidak boleh melebihi km sekarang.';
+  static const lastAfterNow =
+      'Servis terakhir tidak boleh melebihi km sekarang.';
   static const delete = 'Hapus kendaraan';
   static const confirmDelete = 'Ya, hapus';
 

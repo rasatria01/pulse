@@ -127,6 +127,8 @@ void main() {
         platform: platform,
         items: h.items,
         rules: h.recurring,
+        vehicles: h.vehicles,
+        maintenance: h.maintenance,
         settings: h.settings,
         unitOfWork: h.unitOfWork,
         clock: const FixedClock(),
@@ -134,6 +136,8 @@ void main() {
           startsAt: (time) => 'at $time',
           dueToday: 'due',
           recurringDue: 'recurring',
+          maintenanceDue: (item) => 'due $item',
+          updateKm: 'update km',
         ),
       );
     });

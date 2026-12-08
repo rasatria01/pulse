@@ -22,13 +22,12 @@ final class DriftMaintenanceRepository implements MaintenanceRepository {
 
   SimpleSelectStatement<MaintenanceItems, MaintenanceItemRow> _items(
     Expression<bool> Function(MaintenanceItems) filter,
-  ) =>
-      _db.select(_db.maintenanceItems)
-        ..where((i) => filter(i) & i.isDeleted.equals(0))
-        ..orderBy([
-          (i) => OrderingTerm(expression: i.sortOrder),
-          (i) => OrderingTerm(expression: i.id),
-        ]);
+  ) => _db.select(_db.maintenanceItems)
+    ..where((i) => filter(i) & i.isDeleted.equals(0))
+    ..orderBy([
+      (i) => OrderingTerm(expression: i.sortOrder),
+      (i) => OrderingTerm(expression: i.id),
+    ]);
 
   @override
   Stream<List<MaintenanceItem>> watchItems(String vehicleId) =>
@@ -49,13 +48,12 @@ final class DriftMaintenanceRepository implements MaintenanceRepository {
     final vehicles = _db.vehicles;
     final rows =
         await (_db.select(items).join([
-                innerJoin(vehicles, vehicles.id.equalsExp(items.vehicleId)),
-              ])
-              ..where(
-                items.isDeleted.equals(0) &
-                    items.isEnabled.equals(1) &
-                    vehicles.isDeleted.equals(0),
-              ))
+              innerJoin(vehicles, vehicles.id.equalsExp(items.vehicleId)),
+            ])..where(
+              items.isDeleted.equals(0) &
+                  items.isEnabled.equals(1) &
+                  vehicles.isDeleted.equals(0),
+            ))
             .get();
     return [for (final row in rows) row.readTable(items).toEntity()];
   });
@@ -155,10 +153,9 @@ final class DriftMaintenanceRepository implements MaintenanceRepository {
 
   @override
   Future<ServiceLog?> findLog(String id) => guard(() async {
-    final row =
-        await (_db.select(_db.serviceLogs)
-              ..where((l) => l.id.equals(id) & l.isDeleted.equals(0)))
-            .getSingleOrNull();
+    final row = await (_db.select(
+      _db.serviceLogs,
+    )..where((l) => l.id.equals(id) & l.isDeleted.equals(0))).getSingleOrNull();
     return row == null ? null : (await _withItems([row])).single;
   });
 
@@ -187,13 +184,14 @@ final class DriftMaintenanceRepository implements MaintenanceRepository {
         throw const ValidationFailure('km out of range', field: 'km');
       }
       final ids = input.itemIds.toSet();
-      final owned = await (_db.select(_db.maintenanceItems)..where(
-            (i) =>
-                i.id.isIn(ids) &
-                i.vehicleId.equals(input.vehicleId) &
-                i.isDeleted.equals(0),
-          ))
-          .get();
+      final owned =
+          await (_db.select(_db.maintenanceItems)..where(
+                (i) =>
+                    i.id.isIn(ids) &
+                    i.vehicleId.equals(input.vehicleId) &
+                    i.isDeleted.equals(0),
+              ))
+              .get();
       if (owned.length != ids.length) {
         throw const ValidationFailure(
           'an item is not of this vehicle',
@@ -249,7 +247,7 @@ final class DriftMaintenanceRepository implements MaintenanceRepository {
   });
 
   Future<int> _writeItem(String id, MaintenanceItemsCompanion values) =>
-      (_db.update(_db.maintenanceItems)
-            ..where((i) => i.id.equals(id) & i.isDeleted.equals(0)))
-          .write(values);
+      (_db.update(
+        _db.maintenanceItems,
+      )..where((i) => i.id.equals(id) & i.isDeleted.equals(0))).write(values);
 }

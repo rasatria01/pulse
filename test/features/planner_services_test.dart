@@ -20,6 +20,9 @@ class FakeScheduler implements ReminderScheduler {
       alarms[item.notifId!] = item;
 
   @override
+  Future<void> scheduleMaintenance(String vehicleId) async {}
+
+  @override
   Future<void> cancel(int notifId) async => alarms.remove(notifId);
 
   @override

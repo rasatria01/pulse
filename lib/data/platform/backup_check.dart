@@ -26,10 +26,28 @@ String schemaEntry(Object? type, Object? name, Object? table, Object? sql) {
   return '$type|$name|$table|$text';
 }
 
+/// Tables version 2 added (vehicle maintenance). Everything else in version 2
+/// is version 1 unchanged, so version 1's schema is version 2's without these.
+const _addedInV2 = {
+  'vehicles',
+  'odometer_readings',
+  'maintenance_items',
+  'service_logs',
+  'service_log_items',
+};
+
+/// [schema] as a database of [version] had it.
+Set<String> schemaAt(Set<String> schema, int version) => version >= 2
+    ? schema
+    : {
+        for (final entry in schema)
+          if (!_addedInV2.contains(entry.split('|')[2])) entry,
+      };
+
 /// Checks the file at [path] against [schema], the entries of a database this
 /// build creates. On its own isolate: integrity_check reads every page.
-// ponytail: one expected schema, as there is only version 1. Version 2 must
-// keep version 1's entries so that an older backup is still accepted.
+// ponytail: each later version must only add objects, listed like _addedInV2,
+// or keep its own copy of the older schema.
 Future<RestoreCheck> checkBackup(
   String path, {
   required Set<String> schema,
@@ -63,7 +81,8 @@ RestoreCheck _check(String path, Set<String> schema, int currentVersion) {
       for (final row in db.select(schemaQuery))
         schemaEntry(row['type'], row['name'], row['tbl_name'], row['sql']),
     };
-    if (found.length != schema.length || !found.containsAll(schema)) {
+    final expected = schemaAt(schema, version);
+    if (found.length != expected.length || !found.containsAll(expected)) {
       return const RestoreCheck(refusal: RestoreRefusal.schema);
     }
 

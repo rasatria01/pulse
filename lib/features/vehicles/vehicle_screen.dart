@@ -189,9 +189,7 @@ class _ItemRow extends StatelessWidget {
                     intervalLine(due.intervalKm, due.intervalMonths),
                   ),
                 ].join(' · '),
-                style: MelaText.caption.copyWith(
-                  color: colors.mutedForeground,
-                ),
+                style: MelaText.caption.copyWith(color: colors.mutedForeground),
               ),
             ],
           ),
@@ -246,8 +244,7 @@ class _LogRow extends StatelessWidget {
                       style: MelaText.label,
                     ),
                   ),
-                  if (cost != null)
-                    AmountText(cost),
+                  if (cost != null) AmountText(cost),
                 ],
               ),
               Text(

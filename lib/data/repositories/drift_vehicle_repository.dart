@@ -151,25 +151,25 @@ final class DriftVehicleRepository implements VehicleRepository {
 
   @override
   Future<void> deleteReading(String id) => guard(() async {
-    await (_db.update(_db.odometerReadings)..where((r) => r.id.equals(id)))
-        .write(
-          OdometerReadingsCompanion(
-            isDeleted: const Value(1),
-            updatedAt: Value(_now),
-          ),
-        );
+    await (_db.update(
+      _db.odometerReadings,
+    )..where((r) => r.id.equals(id))).write(
+      OdometerReadingsCompanion(
+        isDeleted: const Value(1),
+        updatedAt: Value(_now),
+      ),
+    );
   });
 
   SimpleSelectStatement<OdometerReadings, OdometerReadingRow> _readings(
     String vehicleId,
-  ) =>
-      _db.select(_db.odometerReadings)
-        ..where((r) => r.vehicleId.equals(vehicleId) & r.isDeleted.equals(0))
-        ..orderBy([
-          (r) => OrderingTerm.desc(r.readOn),
-          (r) => OrderingTerm.desc(r.createdAt),
-          (r) => OrderingTerm.desc(r.id),
-        ]);
+  ) => _db.select(_db.odometerReadings)
+    ..where((r) => r.vehicleId.equals(vehicleId) & r.isDeleted.equals(0))
+    ..orderBy([
+      (r) => OrderingTerm.desc(r.readOn),
+      (r) => OrderingTerm.desc(r.createdAt),
+      (r) => OrderingTerm.desc(r.id),
+    ]);
 
   List<OdometerReading> _entities(List<OdometerReadingRow> rows) => [
     for (final row in rows) row.toEntity(),

@@ -48,8 +48,7 @@ abstract final class CaptureStrings {
   static const noCost = 'Tanpa biaya';
   static String km(int km) => '$km km';
   static String savedService(String vehicle) => 'Servis $vehicle tersimpan';
-  static String savedKm(String vehicle, int km) =>
-      'Km $vehicle: $km tersimpan';
+  static String savedKm(String vehicle, int km) => 'Km $vehicle: $km tersimpan';
   static const saveFailed = 'Couldn’t save. Try again.';
   static const undoFailed = 'Couldn’t undo. Delete the entry instead.';
 

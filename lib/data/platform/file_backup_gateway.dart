@@ -241,6 +241,9 @@ Future<void> _finishCopy(String path, int now) => Isolate.run(() {
       ('wallets', "name = '', slug = '', aliases = ''"),
       ('categories', "name = '', slug = '', aliases = ''"),
       ('tags', "name = '', slug = ''"),
+      // An alias and a name cannot be empty.
+      ('vehicles', "name = '-', alias = id, plate = '', notes = ''"),
+      ('service_logs', "bengkel = '', note = ''"),
     ]) {
       copy.execute('UPDATE $table SET $blank WHERE is_deleted = 1');
     }

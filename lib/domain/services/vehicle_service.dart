@@ -163,12 +163,21 @@ class VehicleService {
     return log;
   }
 
-  /// Deletes a log, and its expense too when [withExpense].
+  /// Deletes a log, and its expense too when [withExpense]. The km reading
+  /// the log added goes with it, unless it is the vehicle's first one.
   Future<void> deleteLog(String logId, {required bool withExpense}) async {
     final log = await _unitOfWork.run(() async {
       final log = await _maintenance.findLog(logId);
       if (log == null) throw NotFoundFailure('service log $logId');
       await _maintenance.softDeleteLog(logId);
+      final readings = await _vehicles.readings(log.vehicleId);
+      final added = readings
+          .take(readings.length - 1)
+          .where(
+            (r) => !r.isCorrection && r.km == log.km && r.readOn == log.doneOn,
+          )
+          .firstOrNull;
+      if (added != null) await _vehicles.deleteReading(added.id);
       final tx = log.transactionId;
       if (withExpense && tx != null) await _transactions.softDelete(tx);
       for (final id in log.itemIds) {

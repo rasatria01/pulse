@@ -161,19 +161,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-        const PSectionHeader(SettingsStrings.vehicles),
-        hint(SettingsStrings.vehiclesHint),
-        padded(
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PButton.outline(
-              key: const ValueKey('settings-vehicles'),
-              label: SettingsStrings.vehicles,
-              icon: LucideIcons.bike,
-              onPressed: () => context.push(Routes.vehicles),
-            ),
-          ),
-        ),
         const PSectionHeader(SettingsStrings.reminders),
         padded(const Text(SettingsStrings.dueTime)),
         if (dueTime != null)
@@ -250,6 +237,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               label: SettingsStrings.chooseBackup,
               icon: LucideIcons.upload,
               onPressed: _busy ? null : _restore,
+            ),
+          ),
+        ),
+        const PSectionHeader(SettingsStrings.vehicles),
+        hint(SettingsStrings.vehiclesHint),
+        padded(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PButton.outline(
+              key: const ValueKey('settings-vehicles'),
+              label: SettingsStrings.vehicles,
+              icon: LucideIcons.bike,
+              onPressed: () => context.push(Routes.vehicles),
             ),
           ),
         ),

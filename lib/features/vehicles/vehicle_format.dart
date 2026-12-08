@@ -63,7 +63,9 @@ String dueLine(MaintenanceDue due, LocalDate today) {
     if (!late || days < 0) parts.add(VehiclesStrings.days(days.abs()));
   }
   if (parts.isEmpty) {
-    return VehiclesStrings.every(intervalLine(due.intervalKm, due.intervalMonths));
+    return VehiclesStrings.every(
+      intervalLine(due.intervalKm, due.intervalMonths),
+    );
   }
   final text = parts.join(' ${VehiclesStrings.or} ');
   return late ? VehiclesStrings.late(text) : VehiclesStrings.left(text);

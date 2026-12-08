@@ -26,6 +26,9 @@ final class _FakeScheduler implements ReminderScheduler {
   Future<void> scheduleRule(RecurringRule rule) async {}
 
   @override
+  Future<void> scheduleMaintenance(String vehicleId) async {}
+
+  @override
   Future<void> cancel(int notifId) async => cancelled.add(notifId);
 
   @override

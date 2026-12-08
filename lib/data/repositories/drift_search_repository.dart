@@ -159,7 +159,12 @@ final class DriftSearchRepository implements SearchRepository {
         ('transaction', 'transactions', 'description', "''"),
         ('action_item', 'action_items', 'title', 'body'),
         ('note', 'notes', 'title', 'body'),
-        ('vehicle', 'vehicles', 'name', "alias || ' ' || plate || ' ' || notes"),
+        (
+          'vehicle',
+          'vehicles',
+          'name',
+          "alias || ' ' || plate || ' ' || notes",
+        ),
         ('service_log', 'service_logs', 'bengkel', 'note'),
       ]) {
         await _db.customStatement(

@@ -132,10 +132,11 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet>
     final name = _name.text.trim();
     var alias = _alias.text.trim().toLowerCase();
     if (alias.isEmpty) {
-      alias = name.toLowerCase().split(' ').last.replaceAll(
-        RegExp('[^a-z0-9_-]'),
-        '',
-      );
+      alias = name
+          .toLowerCase()
+          .split(' ')
+          .last
+          .replaceAll(RegExp('[^a-z0-9_-]'), '');
     }
     final yearText = _year.text.trim();
     final year = yearText.isEmpty ? null : int.tryParse(yearText);
@@ -234,7 +235,9 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet>
                 for (final m in catalogModels)
                   PChip(
                     field: VehiclesStrings.model,
-                    label: m.key == lainnyaKey ? VehiclesStrings.lainnya : m.label,
+                    label: m.key == lainnyaKey
+                        ? VehiclesStrings.lainnya
+                        : m.label,
                     selected: m.key == _model,
                     onPressed: () => setState(() => _model = m.key),
                   ),
@@ -244,9 +247,7 @@ class _VehicleSheetState extends ConsumerState<VehicleSheet>
           if (_model == lainnyaKey)
             PChoiceField<VehicleType>(
               label: VehiclesStrings.type,
-              options: [
-                for (final t in VehicleType.values) (t, typeLabel(t)),
-              ],
+              options: [for (final t in VehicleType.values) (t, typeLabel(t))],
               value: _type,
               onChanged: (t) => setState(() => _type = t),
             ),

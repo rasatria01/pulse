@@ -322,15 +322,14 @@ final class LocalNotificationsScheduler implements ReminderScheduler {
     return id;
   });
 
-  Future<int?> _assignMaintenanceId(String itemId) =>
-      unitOfWork.run(() async {
-        final item = await maintenance.findItem(itemId);
-        if (item == null) return null;
-        if (item.notifId != null) return item.notifId;
-        final id = await settings.nextNotificationId();
-        await maintenance.updateItem(itemId, MaintenanceItemPatch(notifId: id));
-        return id;
-      });
+  Future<int?> _assignMaintenanceId(String itemId) => unitOfWork.run(() async {
+    final item = await maintenance.findItem(itemId);
+    if (item == null) return null;
+    if (item.notifId != null) return item.notifId;
+    final id = await settings.nextNotificationId();
+    await maintenance.updateItem(itemId, MaintenanceItemPatch(notifId: id));
+    return id;
+  });
 
   Future<int?> _assignVehicleId(String vehicleId) => unitOfWork.run(() async {
     final vehicle = await vehicles.find(vehicleId);

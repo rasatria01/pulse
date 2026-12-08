@@ -186,7 +186,12 @@ const _kijang = [
     MaintenanceAction.ganti,
     intervalKm: 20000,
   ),
-  CatalogItem(ItemKeys.busi, 'Busi', MaintenanceAction.ganti, intervalKm: 20000),
+  CatalogItem(
+    ItemKeys.busi,
+    'Busi',
+    MaintenanceAction.ganti,
+    intervalKm: 20000,
+  ),
   CatalogItem(
     ItemKeys.rem,
     'Kampas rem',

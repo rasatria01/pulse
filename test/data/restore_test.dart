@@ -10,7 +10,9 @@ import 'package:pulse/domain/entities/action_item.dart';
 import 'package:pulse/domain/entities/category.dart';
 import 'package:pulse/domain/entities/note.dart';
 import 'package:pulse/domain/entities/search.dart';
+import 'package:pulse/domain/entities/tag.dart';
 import 'package:pulse/domain/entities/transaction.dart';
+import 'package:pulse/domain/entities/vehicle.dart';
 import 'package:pulse/domain/services/backup_gateway.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -110,7 +112,7 @@ void main() {
 
       final check = await fresh.gateway.inspect(backup);
       expect(check.refusal, isNull);
-      expect(check.schemaVersion, 1);
+      expect(check.schemaVersion, 2);
       expect(check.exportedAt, const FixedClock().nowUtc());
       expect(check.rowCounts['transactions'], 2);
       expect(check.rowCounts['action_items'], 1); // the deleted one not counted
@@ -159,7 +161,7 @@ void main() {
       ..close();
 
     final cases = {
-      changed('newer', 'PRAGMA user_version = 2'): RestoreRefusal.newer,
+      changed('newer', 'PRAGMA user_version = 3'): RestoreRefusal.newer,
       other: RestoreRefusal.notPulse,
       raw('text', utf8.encode('not a database ' * 100)):
           RestoreRefusal.notPulse,
@@ -239,12 +241,12 @@ void main() {
     final json = jsonDecode(await File(path).readAsString()) as Map;
     final manifest = json['manifest'] as Map;
     expect(manifest['app_id'], AppDatabase.applicationId);
-    expect(manifest['schema_version'], 1);
+    expect(manifest['schema_version'], 2);
     expect(manifest['exported_at'], '2026-11-25T03:00:00.000Z');
     final counts = manifest['row_counts'] as Map;
     expect(json.keys.toSet(), {'manifest', ...counts.keys});
     expect(counts.keys, isNot(contains('search_index')));
-    expect(counts, hasLength(11));
+    expect(counts, hasLength(16));
     for (final MapEntry(:key, :value) in counts.entries) {
       expect(json[key], hasLength(value as int), reason: '$key');
     }
@@ -256,5 +258,80 @@ void main() {
     expect((outcome as Map)['amount'], 35000);
     expect(outcome['occurred_on'], '2026-11-25');
     expect(outcome['is_deleted'], 0);
+  });
+
+  test(
+    'vehicles go through a backup; a version 1 backup still restores',
+    () async {
+      final old = _App(_tempDir());
+      await _fill(old.h);
+      final vehicle = await old.h.vehicles.create(
+        const VehicleInput(name: 'Revo merah', alias: 'revo', notes: 'bengkel'),
+      );
+      await old.h.vehicles.addReading(vehicle.id, 25000, today);
+      final backup = await old.gateway.exportSqlite();
+
+      // The same file as version 1 had it: no vehicle tables.
+      final v1 = '${File(backup).parent.path}/v1.sqlite';
+      File(backup).copySync(v1);
+      final raw = sqlite3.open(v1);
+      for (final table in const [
+        'service_log_items',
+        'service_logs',
+        'maintenance_items',
+        'odometer_readings',
+        'vehicles',
+      ]) {
+        raw.execute('DROP TABLE $table');
+      }
+      raw
+        ..execute("DELETE FROM search_index WHERE entity_type = 'vehicle'")
+        ..execute('PRAGMA user_version = 1')
+        ..close();
+
+      final fresh = _App(_tempDir());
+      final check = await fresh.gateway.inspect(backup);
+      expect(check.refusal, isNull);
+      expect(check.rowCounts['vehicles'], 1);
+      await fresh.gateway.restore(backup);
+      var after = Harness(NativeDatabase(fresh.file));
+      expect((await after.vehicles.watchAll().first).single.name, 'Revo merah');
+      expect(
+        (await after.search.search(const SearchQuery(text: 'revo')))
+            .single
+            .type,
+        EntityType.vehicle,
+      );
+      await after.db.close();
+
+      final older = _App(_tempDir());
+      final oldCheck = await older.gateway.inspect(v1);
+      expect(oldCheck.refusal, isNull);
+      expect(oldCheck.schemaVersion, 1);
+      await older.gateway.restore(v1);
+      after = Harness(NativeDatabase(older.file));
+      addTearDown(after.db.close);
+      expect(await after.vehicles.watchAll().first, isEmpty);
+      expect(await _balances(older.file), await old.h.balances());
+    },
+  );
+
+  test('the JSON export has the vehicle tables', () async {
+    final app = _App(_tempDir());
+    await app.h.vehicles.create(
+      const VehicleInput(name: 'Kijang', alias: 'kijang'),
+    );
+    final json = jsonDecode(
+      File(await app.gateway.exportJson()).readAsStringSync(),
+    ) as Map<String, Object?>;
+    expect((json['vehicles']! as List).single, containsPair('alias', 'kijang'));
+    for (final table in const [
+      'odometer_readings',
+      'maintenance_items',
+      'service_logs',
+      'service_log_items',
+    ]) {
+      expect(json, contains(table));
+    }
   });
 }
