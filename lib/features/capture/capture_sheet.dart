@@ -11,6 +11,7 @@ import '../../core/rupiah.dart';
 import '../../domain/entities/action_item.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/entities/vehicle.dart';
 import '../../domain/entities/wallet.dart';
 import '../../domain/parser/amount_rules.dart' show readAmount;
 import '../../domain/parser/capture_parser.dart';
@@ -124,6 +125,13 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     );
   }
 
+  /// Vehicles are optional: capture works before they load.
+  List<Vehicle> get _vehicles => ref.read(vehiclesProvider).value ?? const [];
+
+  Map<String, String> get _vehicleNames => {
+    for (final v in _vehicles) v.id: v.name,
+  };
+
   ParseResult _parse(List<Wallet> wallets, List<Category> categories) =>
       parseCapture(
         _text.text,
@@ -149,6 +157,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
                   kind: c.kind,
                 ),
           ],
+          vehicles: [for (final v in _vehicles) (id: v.id, alias: v.alias)],
         ),
         overrides: CaptureOverrides(
           kind: _kind,
@@ -222,6 +231,13 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
       ),
       ActionItemDraft d => CaptureStrings.savedTask(d.title),
       NoteDraft d => CaptureStrings.savedNote(d.title),
+      VehicleServiceDraft d => CaptureStrings.savedService(
+        _vehicleNames[d.vehicleId] ?? '',
+      ),
+      OdometerDraft d => CaptureStrings.savedKm(
+        _vehicleNames[d.vehicleId] ?? '',
+        d.km!,
+      ),
     };
   }
 
@@ -240,6 +256,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
             TransactionDraft() => CaptureKind.transaction,
             ActionItemDraft() => CaptureKind.actionItem,
             NoteDraft() => CaptureKind.note,
+            VehicleServiceDraft() || OdometerDraft() => null,
           },
           options: [
             for (final (kind, label) in const [
@@ -265,7 +282,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
           selected: switch (draft) {
             TransactionDraft d => to ? d.toWalletId : d.walletId,
             ActionItemDraft d => d.linkedWalletId,
-            NoteDraft() => null,
+            NoteDraft() || VehicleServiceDraft() || OdometerDraft() => null,
           },
           options: [
             for (final w in lookups.wallets)
@@ -283,7 +300,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
         final selected = switch (draft) {
           TransactionDraft d => d.categoryId,
           ActionItemDraft d => d.linkedCategoryId,
-          NoteDraft() => null,
+          NoteDraft() || VehicleServiceDraft() || OdometerDraft() => null,
         };
         // An unmatched #word is the likeliest name for a new category.
         final typed = selected != null
@@ -321,6 +338,8 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
             TransactionDraft d => d.occurredAt,
             ActionItemDraft d => d.scheduledStart ?? _nineOn(d.dueDate),
             NoteDraft() => ref.read(clockProvider).nowLocal(),
+            VehicleServiceDraft d => _nineOn(d.doneOn),
+            OdometerDraft d => _nineOn(d.readOn),
           },
         );
         if (picked != null) _when = picked;
@@ -387,6 +406,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     // Watched so that the chips follow a wallet or category change.
     ref.watch(walletBalancesProvider);
     ref.watch(categoriesProvider);
+    ref.watch(vehiclesProvider);
     final lookups = _lookups;
     final draft = lookups != null && _text.text.trim().isNotEmpty
         ? _parse(lookups.wallets, lookups.categories)
@@ -400,6 +420,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
             today: ref.read(clockProvider).today(),
             whenPicked: _when != null,
             onTap: _pick,
+            vehicleNames: _vehicleNames,
           );
     final hint = draft == null ? null : captureHint(draft, lookups!.wallets);
     // The bar shows its hint only next to a red chip.

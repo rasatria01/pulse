@@ -208,6 +208,32 @@ Save. After saving you have 5 seconds to Undo.
 
 There is no shorthand. Set up recurring items in Finance → Recurring.
 
+## Vehicles (servis and km)
+
+Needs a vehicle added under Kendaraan (Settings or the Today card), with its
+short word, say `revo`, `supra` or `kijang`. The line must start with `servis`
+(or `service`) or `km`, then that word; otherwise it is read as usual.
+
+| Type this | You get |
+|---|---|
+| `servis revo ganti oli kampas rem 25000 85rb` | Service at 25.000 km: oli mesin and kampas rem, cost Rp 85.000 |
+| `servis revo 25000` | Service at 25.000 km, servis berkala, no cost |
+| `servis supra busi 31.500 kemarin` | Busi, yesterday |
+| `km supra 31200` | Odometer reading 31.200 km today |
+| `km kijang 254000` | Car odometers above 200.000 km are fine (up to 7 digits) |
+
+- The first bare number is the km; a number with `rb`, `k`, `jt` or `Rp` is the
+  cost. A second bare number is taken as the cost.
+- Item words: `oli` (`oli mesin`), `kampas rem` / `sepatu rem` / `rem`,
+  `minyak rem`, `busi`, `rantai`, `saringan udara` / `filter udara`,
+  `filter oli`, `filter bensin`, `oli transmisi` / `oli gardan`,
+  `air radiator` / `radiator` / `coolant`, `karburator`, `ban`. Items the
+  vehicle has no schedule for are skipped.
+- `ganti`, `cek`, `lumasi` and `dan` are dropped; other words become the note.
+- A cost becomes an expense in Transport from the default wallet. Undo removes
+  the service and its expense.
+- Date words work (`kemarin`, `12/12`); times do not apply.
+
 ## Promised but not built
 
 - **Managing categories:** there is no screen to add or rename categories or

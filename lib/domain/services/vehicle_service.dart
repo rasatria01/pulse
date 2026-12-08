@@ -195,10 +195,12 @@ class VehicleService {
     return reading;
   }
 
-  Future<void> deleteReading(String vehicleId, String readingId) async {
+  Future<void> deleteReading(String readingId) async {
     await _vehicles.deleteReading(readingId);
-    await _reschedule(vehicleId);
+    await quietly(_reminders.resyncAll);
   }
+
+  Future<Vehicle?> find(String id) => _vehicles.find(id);
 
   /// Changes an item's limits; one of them must stay.
   Future<MaintenanceItem> setInterval(

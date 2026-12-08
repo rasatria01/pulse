@@ -9,6 +9,7 @@ import '../domain/services/capture_service.dart';
 import '../domain/services/default_capture_service.dart';
 import '../domain/services/safe_to_spend_calculator.dart';
 import '../domain/services/today_pulse.dart';
+import '../features/vehicles/vehicles_strings.dart';
 import 'di.dart';
 
 final captureServiceProvider = Provider<CaptureService>(
@@ -21,6 +22,9 @@ final captureServiceProvider = Provider<CaptureService>(
     search: ref.watch(searchRepositoryProvider),
     settings: ref.watch(settingsRepositoryProvider),
     reminders: ref.watch(reminderSchedulerProvider),
+    vehicles: ref.watch(vehicleServiceProvider),
+    maintenance: ref.watch(maintenanceRepositoryProvider),
+    serviceExpense: VehiclesStrings.expense,
   ),
 );
 

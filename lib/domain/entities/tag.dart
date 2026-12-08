@@ -2,7 +2,16 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'tag.freezed.dart';
 
-enum EntityType { transaction, actionItem, note }
+/// What a tag, a search hit or a capture can point at. Only the first three
+/// take tags; odometer readings are not searched.
+enum EntityType {
+  transaction,
+  actionItem,
+  note,
+  vehicle,
+  serviceLog,
+  odometerReading,
+}
 
 @freezed
 abstract class Tag with _$Tag {

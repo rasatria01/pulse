@@ -14,6 +14,8 @@ const _entityTypes = {
   EntityType.transaction: 'transaction',
   EntityType.actionItem: 'action_item',
   EntityType.note: 'note',
+  EntityType.vehicle: 'vehicle',
+  EntityType.serviceLog: 'service_log',
 };
 
 const _score = 'bm25(search_index, 0, 0, 10, 1)';
@@ -109,6 +111,10 @@ final class DriftSearchRepository implements SearchRepository {
       EntityType.transaction => ('transactions', 'e.description', "''"),
       EntityType.actionItem => ('action_items', 'e.title', 'e.body'),
       EntityType.note => ('notes', 'e.title', 'e.body'),
+      // Never tagged: the query finds nothing, cheaply.
+      EntityType.vehicle => ('vehicles', 'e.name', 'e.notes'),
+      EntityType.serviceLog => ('service_logs', 'e.bengkel', 'e.note'),
+      EntityType.odometerReading => ('odometer_readings', "''", "''"),
     };
     final others = List.filled(
       slugs.length - 1,
@@ -153,6 +159,8 @@ final class DriftSearchRepository implements SearchRepository {
         ('transaction', 'transactions', 'description', "''"),
         ('action_item', 'action_items', 'title', 'body'),
         ('note', 'notes', 'title', 'body'),
+        ('vehicle', 'vehicles', 'name', "alias || ' ' || plate || ' ' || notes"),
+        ('service_log', 'service_logs', 'bengkel', 'note'),
       ]) {
         await _db.customStatement(
           'INSERT INTO search_index (entity_type, entity_id, title, body) '

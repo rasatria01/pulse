@@ -86,6 +86,11 @@ final class DriftTagRepository implements TagRepository {
             EntityType.transaction => ('transaction', 'transactions'),
             EntityType.actionItem => ('action_item', 'action_items'),
             EntityType.note => ('note', 'notes'),
+            EntityType.vehicle ||
+            EntityType.serviceLog ||
+            EntityType.odometerReading => throw ValidationFailure(
+              '${type.name} takes no tags',
+            ),
           };
 
           // taggings has no foreign key to the entity, so check it here. A

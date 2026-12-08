@@ -8,6 +8,7 @@ import '../../domain/entities/action_item.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/entities/wallet.dart';
+import '../../domain/maintenance/catalog.dart';
 import '../../domain/parser/parse_result.dart';
 import '../../ui/day_label.dart';
 import '../../ui/strings.dart';
@@ -68,6 +69,8 @@ String? captureHint(ParseResult draft, List<Wallet> wallets) {
         return CaptureStrings.hintSameWallet;
       case IssueCode.emptyTitle:
         return CaptureStrings.hintEmptyTitle;
+      case IssueCode.missingKm:
+        return CaptureStrings.hintMissingKm;
       case IssueCode.unknownCategory:
       case IssueCode.futureTransaction:
       case IssueCode.defaultWalletUsed:
@@ -84,6 +87,7 @@ List<PChip> captureChips(
   required LocalDate today,
   required bool whenPicked,
   required void Function(CaptureField) onTap,
+  Map<String, String> vehicleNames = const {},
 }) {
   PChip chip(
     CaptureField field,
@@ -172,6 +176,26 @@ List<PChip> captureChips(
       numeric: true,
     );
   }
+
+  PChip vehicleChip(String id) => chip(
+    CaptureField.kind,
+    CaptureStrings.vehicle,
+    vehicleNames[id] ?? CaptureStrings.vehicle,
+  );
+
+  PChip kmChip(int? km) => km == null
+      ? chip(
+          CaptureField.kind,
+          CaptureStrings.odometer,
+          CaptureStrings.odometer,
+          tone: PChipTone.error,
+        )
+      : chip(
+          CaptureField.kind,
+          CaptureStrings.odometer,
+          CaptureStrings.km(km),
+          numeric: true,
+        );
 
   bool typed(Set<TokenKind> kinds) =>
       draft.tokens.any((t) => kinds.contains(t.kind));
@@ -264,5 +288,43 @@ List<PChip> captureChips(
       ];
     case NoteDraft d:
       return [kindChip(CaptureStrings.note), tagsChip(d.tagSlugs)];
+    case VehicleServiceDraft d:
+      return [
+        kindChip(CaptureStrings.service),
+        vehicleChip(d.vehicleId),
+        kmChip(d.km),
+        chip(
+          CaptureField.kind,
+          CaptureStrings.items,
+          d.itemKeys.map(_itemLabel).join(', '),
+        ),
+        if (d.cost != null ||
+            _issue(draft, const {IssueCode.invalidAmount}) != null)
+          amountChip(d.cost, AmountType.outcome)
+        else
+          chip(
+            CaptureField.amount,
+            CaptureStrings.amount,
+            CaptureStrings.noCost,
+            tone: PChipTone.placeholder,
+          ),
+        chip(CaptureField.when, CaptureStrings.date, dayLabel(d.doneOn, today)),
+      ];
+    case OdometerDraft d:
+      return [
+        kindChip(CaptureStrings.odometer),
+        vehicleChip(d.vehicleId),
+        kmChip(d.km),
+        chip(CaptureField.when, CaptureStrings.date, dayLabel(d.readOn, today)),
+      ];
   }
 }
+
+/// The catalog label of an item key, from whichever model has it.
+String _itemLabel(String key) =>
+    catalogModels
+        .expand((m) => m.items)
+        .where((i) => i.key == key)
+        .firstOrNull
+        ?.label ??
+    key;

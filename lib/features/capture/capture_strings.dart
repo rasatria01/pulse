@@ -40,6 +40,16 @@ abstract final class CaptureStrings {
   static const hintSameWallet =
       'Both wallets are the same. Tap a chip to change one.';
   static const hintEmptyTitle = 'Add a title to save.';
+  static const hintMissingKm = 'Tulis km-nya, mis. “km revo 25000”.';
+  static const service = 'Servis';
+  static const odometer = 'Km';
+  static const vehicle = 'Kendaraan';
+  static const items = 'Item';
+  static const noCost = 'Tanpa biaya';
+  static String km(int km) => '$km km';
+  static String savedService(String vehicle) => 'Servis $vehicle tersimpan';
+  static String savedKm(String vehicle, int km) =>
+      'Km $vehicle: $km tersimpan';
   static const saveFailed = 'Couldn’t save. Try again.';
   static const undoFailed = 'Couldn’t undo. Delete the entry instead.';
 

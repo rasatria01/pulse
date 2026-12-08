@@ -4,6 +4,7 @@ import '../entities/action_item.dart';
 import '../entities/category.dart';
 import '../entities/transaction.dart';
 import '../entities/wallet.dart';
+import '../maintenance/catalog.dart';
 import 'amount_rules.dart';
 import 'date_words.dart';
 import 'parse_result.dart';
@@ -87,6 +88,35 @@ const _priorities = {
   '!tinggi': Priority.high,
 };
 
+/// Words for catalog items, two-word phrases first.
+const _itemWords = {
+  'kampas rem': ItemKeys.rem,
+  'sepatu rem': ItemKeys.rem,
+  'minyak rem': ItemKeys.minyakRem,
+  'saringan udara': ItemKeys.saringanUdara,
+  'filter udara': ItemKeys.saringanUdara,
+  'filter oli': ItemKeys.filterOli,
+  'filter bensin': ItemKeys.filterBensin,
+  'oli mesin': ItemKeys.oli,
+  'oli transmisi': ItemKeys.transmisi,
+  'oli gardan': ItemKeys.transmisi,
+  'air radiator': ItemKeys.radiator,
+  'oli': ItemKeys.oli,
+  'rem': ItemKeys.rem,
+  'busi': ItemKeys.busi,
+  'rantai': ItemKeys.rantai,
+  'radiator': ItemKeys.radiator,
+  'coolant': ItemKeys.radiator,
+  'karburator': ItemKeys.karburator,
+  'ban': ItemKeys.ban,
+};
+
+/// Words that say nothing beyond the items around them.
+const _serviceFiller = {'ganti', 'cek', 'lumasi', 'dan', '+', ',', '&'};
+
+/// Odometers stop at 7 digits; more is a typo.
+const _maxKm = 9999999;
+
 typedef _Pair = ({int first, int last, String from, String to});
 typedef _Tag = ({int index, String slug});
 
@@ -120,6 +150,10 @@ final class _Capture {
 
     final kind = overrides.kind ?? (note != null ? CaptureKind.note : null);
     if (kind == CaptureKind.note) return _note(source);
+    if (kind == null) {
+      final vehicle = _vehicleTrigger();
+      if (vehicle != null) return vehicle;
+    }
 
     // A leading "- " or "* " is list punctuation.
     if (matches.isNotEmpty && (matches.first == '-' || matches.first == '*')) {
@@ -225,6 +259,93 @@ final class _Capture {
             date: date,
             time: time,
           );
+  }
+
+  // Vehicles.
+
+  /// "servis `alias` ..." or "km `alias` ...", else null.
+  ParseResult? _vehicleTrigger() {
+    if (matches.length < 2) return null;
+    final trigger = matches[0];
+    if (trigger != 'servis' && trigger != 'service' && trigger != 'km') {
+      return null;
+    }
+    final alias = matches[1];
+    final vehicle = ctx.vehicles.where((v) => v.alias == alias).firstOrNull;
+    if (vehicle == null) return null;
+    _claim(0, 2);
+    _token(TokenKind.kindPrefix, words[0].start, words[0].end, null);
+    _token(TokenKind.vehicle, words[1].start, words[1].end, vehicle.id);
+    final date = _claimDate();
+    final picked = overrides.when;
+    final day = picked != null
+        ? LocalDate.fromDateTime(picked)
+        : date?.date ?? today;
+    if (date != null) _whenTokens(date, null, day);
+
+    int? km, cost;
+    var kmSeen = false;
+    for (var i = 0; i < matches.length; i++) {
+      final found = readAmount(matches[i]);
+      if (found == null) continue;
+      final word = words[i];
+      // Rp or a suffix is money; the first bare number is the km.
+      if (!kmSeen && (!found.explicit || trigger == 'km')) {
+        kmSeen = true;
+        _claim(i, 1);
+        final value = found.value;
+        km = value != null && value <= _maxKm ? value : null;
+        _token(TokenKind.km, word.start, word.end, km);
+      } else if (cost == null && trigger != 'km') {
+        _claim(i, 1);
+        cost = found.value;
+        _token(TokenKind.amount, word.start, word.end, cost);
+        if (cost == null) _issue(IssueCode.invalidAmount, word.start, word.end);
+      }
+    }
+    if (km == null) _issue(IssueCode.missingKm);
+
+    if (trigger == 'km') {
+      return OdometerDraft(
+        input,
+        _sortedTokens,
+        issues,
+        vehicleId: vehicle.id,
+        km: km,
+        readOn: day,
+      );
+    }
+
+    final keys = <String>[];
+    for (var i = 0; i < matches.length; i++) {
+      if (matches[i].isEmpty) continue;
+      final pair = i + 1 < matches.length
+          ? '${matches[i]} ${matches[i + 1]}'
+          : null;
+      final two = pair == null ? null : _itemWords[pair];
+      final key = two ?? _itemWords[matches[i]];
+      if (key == null) {
+        if (_serviceFiller.contains(matches[i])) _claim(i, 1);
+        continue;
+      }
+      _claim(i, two != null ? 2 : 1);
+      if (!keys.contains(key)) keys.add(key);
+    }
+    final pickedCost = overrides.amount;
+    return VehicleServiceDraft(
+      input,
+      _sortedTokens,
+      issues,
+      vehicleId: vehicle.id,
+      km: km,
+      // Plain "servis revo 25000" is the periodic service.
+      itemKeys: keys.isEmpty ? const [ItemKeys.servis] : keys,
+      cost: pickedCost != null && pickedCost > 0 && pickedCost <= maxAmount
+          ? pickedCost
+          : cost,
+      doneOn: day,
+      note: _text,
+    );
   }
 
   // Claiming.

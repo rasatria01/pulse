@@ -3,13 +3,22 @@ import '../../core/local_date.dart';
 import '../entities/action_item.dart';
 import '../entities/category.dart';
 import '../entities/transaction.dart';
+import '../entities/vehicle.dart';
 import '../entities/wallet.dart';
 
 final class ParseContext {
   final DateTime nowLocal; // from Clock, device timezone
   final List<WalletRef> wallets;
   final List<CategoryRef> categories;
-  const ParseContext(this.nowLocal, this.wallets, this.categories);
+
+  /// Their aliases start "servis revo ..." and "km revo ...".
+  final List<VehicleRef> vehicles;
+  const ParseContext(
+    this.nowLocal,
+    this.wallets,
+    this.categories, {
+    this.vehicles = const [],
+  });
 }
 
 enum CaptureKind { transaction, actionItem, note }
@@ -43,6 +52,8 @@ enum TokenKind {
   date,
   time,
   timeRange,
+  vehicle,
+  km,
 }
 
 final class ParsedToken {
@@ -60,6 +71,7 @@ enum IssueCode {
   unknownWallet,
   archivedWallet,
   sameWalletTransfer,
+  missingKm,
   emptyTitle,
   unknownCategory,
   futureTransaction,
@@ -138,5 +150,43 @@ final class NoteDraft extends ParseResult {
     required this.title,
     this.body = '',
     this.tagSlugs = const [],
+  });
+}
+
+/// "servis revo ganti oli kampas rem 25000 85rb".
+final class VehicleServiceDraft extends ParseResult {
+  final String vehicleId;
+  final int? km;
+
+  /// Catalog item keys; ones the vehicle lacks are dropped on save.
+  final List<String> itemKeys;
+  final int? cost;
+  final LocalDate doneOn;
+  final String note;
+  const VehicleServiceDraft(
+    super.raw,
+    super.tokens,
+    super.issues, {
+    required this.vehicleId,
+    required this.km,
+    required this.itemKeys,
+    this.cost,
+    required this.doneOn,
+    this.note = '',
+  });
+}
+
+/// "km supra 31200".
+final class OdometerDraft extends ParseResult {
+  final String vehicleId;
+  final int? km;
+  final LocalDate readOn;
+  const OdometerDraft(
+    super.raw,
+    super.tokens,
+    super.issues, {
+    required this.vehicleId,
+    required this.km,
+    required this.readOn,
   });
 }
