@@ -132,6 +132,25 @@ const _bebek = [
   _banAkiLampu,
 ];
 
+// The Revo FI shares the bebek schedule except for the air filter, which is
+// replaced every 10,000 km. The AHM owner's manual's air filter row could not
+// be read (its table symbols were lost), so this is the owner's own value.
+const _revo = [
+  _oliMotor,
+  _servis,
+  _rantai,
+  _remMotor,
+  _minyakRemMotor,
+  CatalogItem(
+    ItemKeys.saringanUdara,
+    'Saringan udara',
+    MaintenanceAction.ganti,
+    intervalKm: 10000,
+  ),
+  _busiMotor,
+  _banAkiLampu,
+];
+
 // TODO(satria): check the Megapro values, saringan udara above all, against the
 // owner's manual.
 const _megapro = [
@@ -245,9 +264,10 @@ const lainnyaKey = 'lainnya';
 const catalogModels = [
   CatalogModel(
     'honda_revo_fi_2015',
-    'Honda Revo FI 110 (2015)',
+    // The key keeps "2015": saved vehicles refer to it.
+    'Honda Revo FI 110 (2017)',
     VehicleType.motor,
-    _bebek,
+    _revo,
   ),
   CatalogModel(
     'honda_supra_x_125_fi_2015',
