@@ -34,8 +34,11 @@ abstract final class MelaStrings {
   static const findCategory = 'Find or add a category';
   static String addCategory(String name) => 'Add “$name”';
   static const categoryNameError = 'Use letters or digits in the name.';
-  static String categoryTaken(String slug) =>
-      '#$slug is already a category, maybe an archived one. Try another name.';
+  static String categoryTaken(String name) =>
+      '“$name” is taken by another category. Try another name.';
+  static String categoryHandleTaken(String slug) =>
+      '#$slug is already used. Pick another handle.';
+  static const newCategory = 'Add category';
   static const saveFailed = 'Couldn’t save. Try again.';
 
   // App shell and the placeholder screens.

@@ -32,37 +32,44 @@ class AppShell extends StatelessWidget {
       removeBottom: true,
       child: child,
     );
-    return ColoredBox(
-      color: colors.background,
-      child: Column(
-        children: [
-          Expanded(child: above(shell)),
-          above(PCaptureBar(onOpen: () => showCaptureSheet(context))),
-          ColoredBox(
-            color: colors.card,
-            child: SafeArea(
-              top: false,
-              child: Row(
-                children: [
-                  for (final (i, (id, label, icon)) in _tabs.indexed)
-                    Expanded(
-                      child: _Tab(
-                        key: ValueKey('tab-$id'),
-                        label: label,
-                        icon: icon,
-                        selected: i == shell.currentIndex,
-                        // Tapping the current tab returns to its first screen.
-                        onTap: () => shell.goBranch(
-                          i,
-                          initialLocation: i == shell.currentIndex,
+    // Back on another tab goes to Today; Back on Today leaves the app.
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) shell.goBranch(0);
+      },
+      child: ColoredBox(
+        color: colors.background,
+        child: Column(
+          children: [
+            Expanded(child: above(shell)),
+            above(PCaptureBar(onOpen: () => showCaptureSheet(context))),
+            ColoredBox(
+              color: colors.card,
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    for (final (i, (id, label, icon)) in _tabs.indexed)
+                      Expanded(
+                        child: _Tab(
+                          key: ValueKey('tab-$id'),
+                          label: label,
+                          icon: icon,
+                          selected: i == shell.currentIndex,
+                          // Tapping the current tab returns to its first screen.
+                          onTap: () => shell.goBranch(
+                            i,
+                            initialLocation: i == shell.currentIndex,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -110,11 +117,16 @@ class _Tab extends StatelessWidget {
                 color: selected ? colors.primaryForeground : color,
               ),
             ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: MelaText.micro.copyWith(color: color),
+            // Five tabs share the width: the label stops growing before it is
+            // cut. The icon and the semantic label carry the rest.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: MelaText.micro.copyWith(color: color),
+              ),
             ),
           ],
         ),

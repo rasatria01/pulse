@@ -64,7 +64,7 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
   late final RecurringRule? _old = widget.rule;
   late final _name = TextEditingController(text: _old?.name);
   late final _amount = TextEditingController(
-    text: _old == null ? '' : '${_old.amount.value}',
+    text: _old == null ? '' : moneyText(_old.amount.value),
   );
   late final _interval = TextEditingController(text: '${_old?.interval ?? 1}');
   late TxnType _type = _old?.type ?? TxnType.outcome;
@@ -166,11 +166,19 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
     });
   }
 
-  Widget _input(String label, TextEditingController controller) =>
-      LabelledField(
-        label: label,
-        child: ShadInput(key: ValueKey(label), controller: controller),
-      );
+  Widget _input(
+    String label,
+    TextEditingController controller, {
+    bool money = false,
+  }) => LabelledField(
+    label: label,
+    child: ShadInput(
+      key: ValueKey(label),
+      controller: controller,
+      keyboardType: money ? moneyKeyboard : null,
+      inputFormatters: money ? [MoneyFormatter()] : null,
+    ),
+  );
 
   Widget _wallets(
     String label,
@@ -208,9 +216,9 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
         if (c.kind == kind && (!c.isArchived || c.id == old?.categoryId)) c,
     ];
     final transfer = _type == TxnType.transfer;
-    final error = _error;
 
     return PSheet(
+      error: _error,
       title: old == null
           ? FinanceStrings.addRecurring
           : FinanceStrings.editRecurring,
@@ -257,7 +265,7 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
               _type = type;
             }),
           ),
-          _input(FinanceStrings.amount, _amount),
+          _input(FinanceStrings.amount, _amount, money: true),
           _wallets(
             transfer ? FinanceStrings.fromWallet : FinanceStrings.wallet,
             wallets,
@@ -308,7 +316,6 @@ class _RuleSheetState extends ConsumerState<RuleSheet> {
             value: _autoPost,
             onChanged: (value) => setState(() => _autoPost = value),
           ),
-          if (error != null) FormError(error),
         ],
       ),
     );

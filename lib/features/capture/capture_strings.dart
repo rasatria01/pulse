@@ -21,6 +21,13 @@ abstract final class CaptureStrings {
   static const task = 'Task';
   static const note = 'Note';
   static const bill = 'Bill';
+  static const taskOrBill = 'Task or bill';
+  static const addTransaction = 'Add transaction';
+  static const example =
+      'Try “25rb kopi @cash” for an expense, “+1jt gaji” for income, or '
+      '“rapat besok 09:00” for a task.';
+  static const transactionExample =
+      'Try “25rb kopi @cash”. Start with + for income.';
 
   static const addAmount = 'Add amount';
   static const invalidAmount = 'Invalid amount';

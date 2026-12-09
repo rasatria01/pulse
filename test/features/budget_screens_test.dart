@@ -331,6 +331,9 @@ void main() {
     }
     await tester.tap(find.byKey(const ValueKey('tab-finance')));
     await _settle(tester);
+    // Five rows until asked for all of them.
+    await _scrollTo(tester, _button('Show all'));
+    await _tap(tester, _button('Show all'));
     await _scrollTo(tester, _button('Show older'));
     await tester.ensureVisible(_button('Show older'));
     await tester.pumpAndSettle();
@@ -339,7 +342,8 @@ void main() {
     await tester.tap(_button('Show older'));
     // The very next frame: the longer history is still loading.
     await tester.pump();
-    expect(find.text('row 11'), findsOneWidget);
+    // The last row sits just above the button, which is now mid-page.
+    expect(find.text('row 11', skipOffstage: false), findsOneWidget);
     expect(tester.state<ScrollableState>(_list).position.pixels, before);
     await _settle(tester);
     expect(tester.state<ScrollableState>(_list).position.pixels, before);
@@ -354,16 +358,20 @@ void main() {
     for (final name in ['Bank', 'Jar']) {
       await tester.tap(find.byKey(const ValueKey('tab-finance')));
       await _settle(tester);
+      await _scrollTo(tester, _button('Add wallet'));
       await _tap(tester, _button('Add wallet'));
       await _fill(tester, 'Name', name);
       await _tap(tester, _button(MelaStrings.save));
     }
 
-    await _tap(tester, find.byKey(const ValueKey('wallet-bank')));
+    // The wallets sit above the button that was just scrolled to.
+    Finder wallet(String slug) =>
+        find.byKey(ValueKey('wallet-$slug'), skipOffstage: false);
+    await _tap(tester, wallet('bank'));
     expect(find.byType(WalletSheet), findsOneWidget);
     await _fill(tester, 'Name', 'Main bank');
     await _tap(tester, _button('Set default'));
-    await _tap(tester, find.byKey(const ValueKey('wallet-jar')));
+    await _tap(tester, wallet('jar'));
     await _fill(tester, 'Name', 'Old jar');
     await _tap(tester, _button('Archive'));
     await _tap(tester, _button('Confirm archive'));

@@ -28,11 +28,12 @@ typedef CaptureUndo = ({String message, VoidCallback undo});
 
 /// Opened by the shell's capture bar. A save still inside its Undo window when
 /// the sheet closes gets the app snackbar instead.
-Future<void> showCaptureSheet(BuildContext context) async {
+Future<void> showCaptureSheet(BuildContext context, {CaptureKind? kind}) async {
   CaptureUndo? pending;
   await showPSheet<void>(
     context: context,
-    builder: (context) => CaptureSheet(onUndoChanged: (u) => pending = u),
+    builder: (context) =>
+        CaptureSheet(kind: kind, onUndoChanged: (u) => pending = u),
   );
   final left = pending;
   if (left != null && context.mounted) {
@@ -41,7 +42,10 @@ Future<void> showCaptureSheet(BuildContext context) async {
 }
 
 class CaptureSheet extends ConsumerStatefulWidget {
-  const CaptureSheet({super.key, this.onUndoChanged});
+  const CaptureSheet({super.key, this.kind, this.onUndoChanged});
+
+  /// What every entry is read as, until the Kind chip says otherwise.
+  final CaptureKind? kind;
 
   final ValueChanged<CaptureUndo?>? onUndoChanged;
 
@@ -56,7 +60,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
   String _stored = '';
 
   // Values picked through a chip; they win until the entry is saved or cleared.
-  CaptureKind? _kind;
+  late CaptureKind? _kind = widget.kind;
   String? _walletId, _toWalletId, _categoryId;
   int? _amount;
   DateTime? _when;
@@ -83,7 +87,12 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     super.dispose();
   }
 
+  /// The draft belongs to quick capture; "Add transaction" starts empty and
+  /// leaves it alone.
+  bool get _keepsDraft => widget.kind == null;
+
   Future<void> _restore() async {
+    if (!_keepsDraft) return;
     final draft = await _settings.watch(SettingKeys.captureDraft).first;
     if (!mounted || draft == null || _text.text.isNotEmpty) return;
     _stored = draft;
@@ -99,7 +108,9 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     final text = _text.text;
     if (text != _stored) {
       _stored = text;
-      _settings.put(SettingKeys.captureDraft, text).ignore();
+      if (_keepsDraft) {
+        _settings.put(SettingKeys.captureDraft, text).ignore();
+      }
       _error = null;
       if (text.isEmpty) _clearOverrides();
     }
@@ -107,7 +118,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
   }
 
   void _clearOverrides() {
-    _kind = null;
+    _kind = widget.kind;
     _walletId = _toWalletId = _categoryId = null;
     _amount = null;
     _when = null;
@@ -182,7 +193,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
       final outcome = await service.commit(draft);
       // Even if the sheet is gone, the saved text must not come back.
       if (!mounted) {
-        await _settings.put(SettingKeys.captureDraft, '');
+        if (_keepsDraft) await _settings.put(SettingKeys.captureDraft, '');
         return;
       }
       // Text typed while saving is the next entry.
@@ -261,7 +272,7 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
           options: [
             for (final (kind, label) in const [
               (CaptureKind.transaction, CaptureStrings.transaction),
-              (CaptureKind.actionItem, CaptureStrings.task),
+              (CaptureKind.actionItem, CaptureStrings.taskOrBill),
               (CaptureKind.note, CaptureStrings.note),
             ])
               (value: kind, label: label, dotColor: null),
@@ -428,7 +439,9 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
     final undo = _undo;
     final error = _error;
     return PSheet(
-      title: MelaStrings.quickCapture,
+      title: widget.kind == CaptureKind.transaction
+          ? CaptureStrings.addTransaction
+          : MelaStrings.quickCapture,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -441,6 +454,13 @@ class _CaptureSheetState extends ConsumerState<CaptureSheet> {
             hint: hint,
             onSave: draft != null && draft.canSave && !_saving ? _save : null,
           ),
+          if (_text.text.isEmpty && undo == null)
+            Text(
+              widget.kind == CaptureKind.transaction
+                  ? CaptureStrings.transactionExample
+                  : CaptureStrings.example,
+              style: MelaText.caption.copyWith(color: colors.mutedForeground),
+            ),
           if (loose != null)
             Text(
               loose,

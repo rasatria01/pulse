@@ -16,14 +16,17 @@ import '../../ui/strings.dart';
 import '../../ui/widgets/common.dart';
 import '../../ui/widgets/widgets.dart';
 import 'budget_sheet.dart';
-import 'category_sheet.dart';
+import 'categories.dart';
 import 'finance_strings.dart';
+import 'form_fields.dart';
 import 'rule_sheet.dart';
 import 'summary_entry.dart';
 import 'transaction_sheet.dart';
 import 'wallet_sheet.dart';
 
 const _page = 90; // days of history per "Show older"
+const _recent = 5; // transactions before "Show all"
+const _ever = LocalDate(1, 1, 1);
 
 final _historyProvider = StreamProvider.autoDispose
     .family<List<Transaction>, LocalDate>(
@@ -33,7 +36,10 @@ final _historyProvider = StreamProvider.autoDispose
     );
 
 class FinanceScreen extends ConsumerStatefulWidget {
-  const FinanceScreen({super.key});
+  const FinanceScreen({super.key, this.onAddTransaction});
+
+  /// Given by app/: the capture sheet belongs to another feature.
+  final void Function(BuildContext context)? onAddTransaction;
 
   @override
   ConsumerState<FinanceScreen> createState() => _FinanceScreenState();
@@ -41,6 +47,7 @@ class FinanceScreen extends ConsumerStatefulWidget {
 
 class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   bool _showArchived = false;
+  bool _showAll = false;
   int _days = _page;
 
   /// Kept while a longer history loads, so the list and scroll position stay.
@@ -57,11 +64,6 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   Future<void> _openBudget([String? categoryId]) => showPSheet<void>(
     context: _root,
     builder: (context) => BudgetSheet(categoryId: categoryId),
-  );
-
-  Future<void> _openCategory([Category? category]) => showPSheet<void>(
-    context: _root,
-    builder: (context) => CategorySheet(category: category),
   );
 
   Future<void> _openRule([RecurringRule? rule]) => showPSheet<void>(
@@ -124,18 +126,26 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
       ),
     );
 
+    final count = transactions?.length ?? 0;
+    final shownCount = _showAll || count < _recent ? count : _recent;
+    // Only asked when the window is empty: is there anything before it?
+    final hasOlder =
+        transactions != null &&
+        transactions.isEmpty &&
+        (ref.watch(_historyProvider(_ever)).value?.isNotEmpty ?? false);
+
     return PScreen(
       title: MelaStrings.finance,
       actions: [
         PButton.ghost(
           icon: LucideIcons.arrowRightLeft,
           semanticLabel: FinanceStrings.transfer,
-          onPressed: live < 2 ? null : _openTransaction,
-        ),
-        PButton.ghost(
-          icon: LucideIcons.plus,
-          semanticLabel: FinanceStrings.addWallet,
-          onPressed: _openWallet,
+          onPressed: live < 2
+              ? () => showPSnackbar(
+                  context,
+                  message: FinanceStrings.transferNeedsWallets,
+                )
+              : _openTransaction,
         ),
       ],
       child: CustomScrollView(
@@ -187,112 +197,33 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                   : FinanceStrings.showArchived,
               () => setState(() => _showArchived = !_showArchived),
             ),
-          const SliverToBoxAdapter(
-            child: PSectionHeader(FinanceStrings.budgets),
-          ),
-          SliverList.builder(
-            itemCount: caps.length,
-            itemBuilder: (context, i) {
-              final status = caps[i];
-              final category = categories[status.categoryId];
-              return Padding(
-                key: ValueKey('budget-${category?.slug}'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: MelaSpace.s4,
-                  vertical: MelaSpace.s2,
-                ),
-                child: PBudgetBar(
-                  category: category?.name ?? '',
-                  color: category?.color ?? MelaIdentity.slate.toARGB32(),
-                  icon: category?.icon ?? 'tag',
-                  spent: status.spent,
-                  cap: status.cap,
-                  onPressed: () => _openBudget(status.categoryId),
-                ),
-              );
-            },
-          ),
-          button(FinanceStrings.addBudget, _openBudget),
-          const SliverToBoxAdapter(
-            child: PSectionHeader(FinanceStrings.categories),
-          ),
-          for (final (kind, label) in const [
-            (CategoryKind.outcome, FinanceStrings.spendingCategories),
-            (CategoryKind.income, FinanceStrings.incomeCategories),
-          ])
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: MelaSpace.s4,
-                  vertical: MelaSpace.s2,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: MelaSpace.s2,
-                  children: [
-                    Text(
-                      label,
-                      style: MelaText.captionStrong.copyWith(
-                        color: ShadTheme.of(context)
-                            .colorScheme
-                            .mutedForeground,
-                      ),
-                    ),
-                    Wrap(
-                      spacing: MelaSpace.s2,
-                      runSpacing: MelaSpace.s2,
-                      children: [
-                        for (final c in categories.values)
-                          if (c.kind == kind && !c.isArchived)
-                            PChip(
-                              key: ValueKey('category-${kind.name}-${c.slug}'),
-                              field: label,
-                              label: c.name,
-                              dotColor: c.color,
-                              onPressed: () => _openCategory(c),
-                            ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+          SliverToBoxAdapter(
+            child: AddButton(
+              label: FinanceStrings.addWallet,
+              onPressed: _openWallet,
             ),
-          button(FinanceStrings.addCategory, _openCategory),
-          const SliverToBoxAdapter(
-            child: PSectionHeader(FinanceStrings.recurring),
           ),
-          SliverList.builder(
-            itemCount: recurring.length,
-            itemBuilder: (context, i) {
-              final rule = recurring[i];
-              final type = AmountType.of(rule.type);
-              final meta = ruleSummary(rule, today);
-              return _Row(
-                key: ValueKey('rule-${rule.id}'),
-                icon: LucideIcons.repeat,
-                color: null,
-                title: rule.name,
-                meta: meta,
-                amount: AmountText(rule.amount, type: type),
-                semanticLabel:
-                    '${rule.name}, $meta, ${amountLabel(rule.amount, type)}',
-                onTap: () => _openRule(rule),
-              );
-            },
-          ),
-          button(FinanceStrings.addRecurring, _openRule),
           const SliverToBoxAdapter(
             child: PSectionHeader(FinanceStrings.transactions),
           ),
+          if (widget.onAddTransaction case final add?)
+            SliverToBoxAdapter(
+              child: AddButton(
+                label: FinanceStrings.addTransaction,
+                onPressed: () => add(_root),
+              ),
+            ),
           if (transactions != null && transactions.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: EmptyState(
                 icon: LucideIcons.receiptText,
-                title: MelaStrings.noTransactions,
+                title: hasOlder
+                    ? FinanceStrings.nothingRecent
+                    : MelaStrings.noTransactions,
               ),
             ),
           SliverList.builder(
-            itemCount: transactions?.length ?? 0,
+            itemCount: shownCount,
             itemBuilder: (context, i) {
               final t = transactions![i];
               final category = categories[t.categoryId];
@@ -321,9 +252,78 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
               );
             },
           ),
-          button(
-            FinanceStrings.showOlder,
-            () => setState(() => _days += _page),
+          if (count > _recent)
+            button(
+              _showAll ? FinanceStrings.showLess : FinanceStrings.showAll,
+              () => setState(() => _showAll = !_showAll),
+            ),
+          if ((_showAll || count <= _recent) && (count > 0 || hasOlder))
+            button(
+              FinanceStrings.showOlder,
+              () => setState(() {
+                _days += _page;
+                _showAll = true;
+              }),
+            ),
+          const SliverToBoxAdapter(
+            child: PSectionHeader(FinanceStrings.budgets),
+          ),
+          SliverList.builder(
+            itemCount: caps.length,
+            itemBuilder: (context, i) {
+              final status = caps[i];
+              final category = categories[status.categoryId];
+              return Padding(
+                key: ValueKey('budget-${category?.slug}'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: MelaSpace.s4,
+                  vertical: MelaSpace.s2,
+                ),
+                child: PBudgetBar(
+                  category: category?.name ?? '',
+                  color: category?.color ?? MelaIdentity.slate.toARGB32(),
+                  icon: category?.icon ?? 'tag',
+                  spent: status.spent,
+                  cap: status.cap,
+                  onPressed: () => _openBudget(status.categoryId),
+                ),
+              );
+            },
+          ),
+          SliverToBoxAdapter(
+            child: AddButton(
+              label: FinanceStrings.addBudget,
+              onPressed: _openBudget,
+            ),
+          ),
+          const SliverToBoxAdapter(child: CategoriesSection()),
+          const SliverToBoxAdapter(
+            child: PSectionHeader(FinanceStrings.recurring),
+          ),
+          SliverList.builder(
+            itemCount: recurring.length,
+            itemBuilder: (context, i) {
+              final rule = recurring[i];
+              final type = AmountType.of(rule.type);
+              final meta = ruleSummary(rule, today);
+              return _Row(
+                key: ValueKey('rule-${rule.id}'),
+                icon: LucideIcons.repeat,
+                color: null,
+                title: rule.name,
+                meta: meta,
+                amount: AmountText(rule.amount, type: type),
+                semanticLabel:
+                    '${rule.name}, $meta, ${amountLabel(rule.amount, type)}',
+                onTap: () => _openRule(rule),
+              );
+            },
+          ),
+          SliverToBoxAdapter(
+            child: AddButton(
+              label: FinanceStrings.addRecurring,
+              onPressed: _openRule,
+            ),
           ),
         ],
       ),

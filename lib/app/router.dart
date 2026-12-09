@@ -3,7 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/routes.dart';
+import '../domain/parser/parse_result.dart';
 import '../features/calendar/calendar_screen.dart';
+import '../features/capture/capture_sheet.dart';
+import '../features/finance/categories.dart';
 import '../features/finance/finance_screen.dart';
 import '../features/finance/summary_screen.dart';
 import '../features/notes/note_editor_screen.dart';
@@ -59,7 +62,10 @@ GoRouter _router(GlobalKey<NavigatorState> root) => GoRouter(
           routes: [
             GoRoute(
               path: Routes.finance,
-              builder: (context, state) => const FinanceScreen(),
+              builder: (context, state) => FinanceScreen(
+                onAddTransaction: (context) =>
+                    showCaptureSheet(context, kind: CaptureKind.transaction),
+              ),
               routes: [
                 GoRoute(
                   path: 'summary',
@@ -78,6 +84,10 @@ GoRouter _router(GlobalKey<NavigatorState> root) => GoRouter(
     GoRoute(
       path: Routes.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      path: Routes.categories,
+      builder: (context, state) => const CategoriesScreen(),
     ),
     GoRoute(
       path: Routes.vehicles,

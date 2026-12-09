@@ -37,7 +37,13 @@ class MarkdownController extends TextEditingController {
         heading: _bold,
         marker: TextStyle(color: colors.mutedForeground),
         code: TextStyle(color: colors.positive, fontFamily: 'monospace'),
-        token: TextStyle(color: colors.inkSubtle.withValues(alpha: 0.6)),
+        // The task link stays in the text, unseen: removing it would unlink
+        // the task.
+        token: TextStyle(
+          color: colors.background.withValues(alpha: 0),
+          fontSize: 0.01,
+          letterSpacing: 0,
+        ),
       )),
     );
   }
@@ -73,6 +79,8 @@ List<TextSpan> highlightMarkdown(String text, MarkdownStyles styles) {
       add(line, styles.heading);
     } else {
       var at = _lead.firstMatch(line)?.end ?? 0;
+      // Only a checklist line's token is a task link, guarded and unseen.
+      final linked = blockTokenSpans(line).isNotEmpty;
       add(line.substring(0, at), styles.marker);
       for (final m in _inline.allMatches(line, at)) {
         add(line.substring(at, m.start));
@@ -84,7 +92,9 @@ List<TextSpan> highlightMarkdown(String text, MarkdownStyles styles) {
               ? _italic
               : m[3] != null
               ? styles.code
-              : styles.token,
+              : linked
+              ? styles.token
+              : null,
         );
         at = m.end;
       }

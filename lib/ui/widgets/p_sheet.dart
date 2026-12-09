@@ -50,11 +50,15 @@ class PSheet extends StatelessWidget {
     this.title,
     required this.child,
     this.footer = const [],
+    this.error,
   });
 
   final String? title;
   final Widget child;
   final List<Widget> footer;
+
+  /// A failed save. Shown by the footer, so the keyboard never hides it.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +83,17 @@ class PSheet extends StatelessWidget {
       actionsAxis: Axis.vertical,
       expandActionsWhenTiny: false,
       actions: [
+        if (error != null)
+          SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                error!,
+                style: MelaText.caption.copyWith(color: colors.destructive),
+              ),
+            ),
+          ),
         if (footer.isNotEmpty)
           SizedBox(
             width: double.infinity,

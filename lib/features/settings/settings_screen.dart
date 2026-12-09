@@ -240,6 +240,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ),
+        const PSectionHeader(SettingsStrings.categories),
+        hint(SettingsStrings.categoriesHint),
+        padded(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PButton.outline(
+              key: const ValueKey('settings-categories'),
+              label: SettingsStrings.categories,
+              icon: LucideIcons.tag,
+              onPressed: () => context.push(Routes.categories),
+            ),
+          ),
+        ),
         const PSectionHeader(SettingsStrings.vehicles),
         hint(SettingsStrings.vehiclesHint),
         padded(

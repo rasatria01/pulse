@@ -34,28 +34,60 @@ final class DriftCategoryRepository implements CategoryRepository {
     return [for (final row in rows) row.toRef()];
   });
 
+  // "#makan-siang" typed in capture is the archived "Makan siang".
+  static bool _sameName(String a, String b) {
+    String key(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s-]+'), '-');
+    return key(a) == key(b);
+  }
+
   @override
-  Future<Category> create(CategoryInput input) => guard(() async {
-    final id = _ids.newId();
-    final now = _now;
-    await _db
-        .into(_db.categories)
-        .insert(
-          CategoriesCompanion.insert(
-            id: id,
-            name: requireName(input.name),
-            slug: requireSlug(input.slug),
-            aliases: Value(joinAliases(input.aliases)),
-            kind: input.kind.name,
-            color: input.color,
-            icon: input.icon,
-            sortOrder: Value(input.sortOrder),
-            createdAt: now,
-            updatedAt: now,
+  Future<Category> create(CategoryInput input) => guard(
+    () => _db.transaction(() async {
+      final name = requireName(input.name);
+      final slug = requireSlug(input.slug);
+      final now = _now;
+      final archived =
+          await (_db.select(_db.categories)..where(
+                (c) =>
+                    c.kind.equals(input.kind.name) &
+                    c.slug.equals(slug) &
+                    c.isArchived.equals(1) &
+                    c.isDeleted.equals(0),
+              ))
+              .getSingleOrNull();
+      // Only the same category comes back; another name on its handle would
+      // rename its history, so that falls through to the conflict.
+      if (archived != null && _sameName(archived.name, name)) {
+        await _write(
+          archived.id,
+          CategoriesCompanion(
+            name: Value(name),
+            isArchived: const Value(0),
+            updatedAt: Value(now),
           ),
         );
-    return (await _require(id)).toEntity();
-  });
+        return (await _require(archived.id)).toEntity();
+      }
+      final id = _ids.newId();
+      await _db
+          .into(_db.categories)
+          .insert(
+            CategoriesCompanion.insert(
+              id: id,
+              name: name,
+              slug: slug,
+              aliases: Value(joinAliases(input.aliases)),
+              kind: input.kind.name,
+              color: input.color,
+              icon: input.icon,
+              sortOrder: Value(input.sortOrder),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return (await _require(id)).toEntity();
+    }),
+  );
 
   @override
   Future<Category> update(String id, CategoryPatch patch) => guard(
@@ -91,6 +123,17 @@ final class DriftCategoryRepository implements CategoryRepository {
       await _write(
         id,
         CategoriesCompanion(isArchived: const Value(1), updatedAt: Value(_now)),
+      );
+    }),
+  );
+
+  @override
+  Future<void> unarchive(String id) => guard(
+    () => _db.transaction(() async {
+      await _require(id);
+      await _write(
+        id,
+        CategoriesCompanion(isArchived: const Value(0), updatedAt: Value(_now)),
       );
     }),
   );

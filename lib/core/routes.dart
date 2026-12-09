@@ -15,6 +15,7 @@ abstract final class Routes {
   static const financeSummary = '/finance/summary';
   static const search = '/search';
   static const settings = '/settings';
+  static const categories = '/categories';
   static const vehicles = '/vehicles';
   static String vehiclePath(String id) => '/vehicles/$id';
   static const gallery = '/gallery';

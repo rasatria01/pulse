@@ -18,6 +18,17 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+Future<void> _name(WidgetTester tester, String name) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey(FinanceStrings.name)),
+      matching: find.byType(EditableText),
+    ),
+    name,
+  );
+  await _settle(tester);
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await _settle(tester);
@@ -163,7 +174,7 @@ void main() {
     );
     await _settle(tester);
     await _tap(tester, _button(MelaStrings.save));
-    expect(find.text(MelaStrings.categoryTaken('pets')), findsOneWidget);
+    expect(find.text(MelaStrings.categoryTaken('Pets')), findsOneWidget);
     await tester.binding.handlePopRoute();
     await _settle(tester);
 
@@ -174,5 +185,22 @@ void main() {
     pets = (await _categories(tester)).singleWhere((c) => c.slug == 'pets');
     expect(pets.isArchived, isTrue);
     expect(chip, findsNothing);
+
+    // The archived name is not lost: adding it again brings the category back.
+    await _scrollTo(tester, _button(FinanceStrings.addCategory));
+    await _tap(tester, _button(FinanceStrings.addCategory));
+    await _name(tester, 'Pets');
+    await _tap(tester, _button(MelaStrings.save));
+    final back = (await _categories(tester))
+        .singleWhere((c) => c.slug == 'pets');
+    expect(back.id, pets.id);
+    expect(back.isArchived, isFalse);
+
+    // Symbols only: the message is about the name, next to it.
+    await _scrollTo(tester, _button(FinanceStrings.addCategory));
+    await _tap(tester, _button(FinanceStrings.addCategory));
+    await _name(tester, '!!!');
+    await _tap(tester, _button(MelaStrings.save));
+    expect(find.text(MelaStrings.categoryNameError), findsOneWidget);
   });
 }
